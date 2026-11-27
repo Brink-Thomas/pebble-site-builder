@@ -1,0 +1,92 @@
+{
+  "generator": "Pebble",
+  "version": 5,
+  "settings": {
+    "siteName": "Maple Street Bakery",
+    "theme": { "primaryColor": "#9a3412", "secondaryColor": "#ca8a04", "fontFamily": "modern", "borderRadius": 4, "blockSpacing": 20 },
+    "typography": {
+      "styles": {
+        "title": { "font": "playfair", "size": 52, "weight": 700 },
+        "heading": { "font": "playfair", "size": 34, "weight": 700 }
+      }
+    }
+  },
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "showInNavbar": true,
+      "sections": [
+        {
+          "style": { "bgColor": "#fff7ed", "valign": "center" },
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                { "type": "text", "colSpan": 8, "data": { "html": "<h1>Bread, baked before you wake up</h1><p>Sourdough, rye and pastries from our wood oven on Maple Street. Open Tuesday to Saturday, 7am to 2pm.</p>" } },
+                { "type": "button", "colSpan": 4, "data": { "label": "Visit us", "href": "contact.html", "style": "primary", "align": "right" } }
+              ]
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                { "type": "text", "colSpan": 12, "data": { "html": "<h2 class=\"align-center\">What we bake</h2>" } },
+                { "type": "card", "colSpan": 4, "data": { "title": "Sourdough", "html": "<p>48-hour country loaf, seeded and plain.</p>", "border": "accent" } },
+                { "type": "card", "colSpan": 4, "data": { "title": "Rye", "html": "<p>Dense Danish rye with sunflower seeds.</p>", "border": "accent" } },
+                { "type": "card", "colSpan": 4, "data": { "title": "Pastries", "html": "<p>Cardamom buns on Saturdays. Come early.</p>", "border": "accent" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "contact.html",
+      "title": "Visit us",
+      "showInNavbar": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 50,
+              "blocks": [
+                { "type": "text", "colSpan": 12, "data": { "html": "<h1>Visit us</h1><p>12 Maple Street<br>Open Tue–Sat, 7am–2pm</p><p><a href=\"mailto:hello@example.com\">hello@example.com</a></p>" } }
+              ]
+            },
+            {
+              "width": 50,
+              "style": { "bgColor": "#fff7ed" },
+              "blocks": [
+                { "type": "embed", "colSpan": 12, "data": { "code": "<iframe title=\"Map\" src=\"https://www.openstreetmap.org/export/embed.html?bbox=-0.13%2C51.50%2C-0.12%2C51.51&amp;layer=mapnik\" width=\"100%\" height=\"320\" loading=\"lazy\"></iframe>" } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "header": {
+    "sections": [
+      {
+        "style": { "valign": "center" },
+        "columns": [
+          { "width": 40, "blocks": [ { "type": "site-title", "colSpan": 12, "data": {} } ] },
+          { "width": 60, "blocks": [ { "type": "menu", "colSpan": 12, "data": { "align": "right" } } ] }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "sections": [
+      {
+        "columns": [
+          { "width": 100, "blocks": [ { "type": "text", "colSpan": 12, "data": { "html": "<p>© 2026 Maple Street Bakery · 12 Maple Street</p>" } } ] }
+        ]
+      }
+    ]
+  }
+}

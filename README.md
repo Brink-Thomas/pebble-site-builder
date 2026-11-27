@@ -32,8 +32,13 @@ editor/                  ← THE EDITOR (editor/?site=owner/repo) — ES modules
   panels.js  dialogs.js  ← top bar, sidebar, Inspector, Library, Site Settings, photos, preview
   toolbar.js  fields.js  lib.js
 worker/                  ← SERVERLESS TOKEN EXCHANGE (Cloudflare Worker)
+docs/                    ← THE DOCUMENTATION SITE (pebble.thomasbrink.be/docs/): guides, reference, playground
 example-site/            ← WHAT A USER'S REPOSITORY CONTAINS (see "The website format")
 ```
+
+**Documentation for building websites** (the `site.json` format, layout, design
+system, an AI prompt, starter files and a checking playground) is in `docs/`,
+online at <https://pebble.thomasbrink.be/docs/>.
 
 `example-site/` also seeds the demo repository on first run, and it is a real,
 working website: <https://pebble.thomasbrink.be/example-site/>

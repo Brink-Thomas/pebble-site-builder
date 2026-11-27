@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sections &amp; the 12-column grid – Pebble docs</title>
+  <meta name="description" content="How Pebble lays out a page: sections, 1–4 columns side by side, and a 12-column grid in every column where blocks use colSpan.">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>Pebble <small>Docs</small></a>
+    <span class="top__spacer"></span>
+    <button type="button" class="nav-toggle">Menu</button>
+    <a class="top__link" href="playground.html">Playground</a>
+    <a class="top__link" href="https://github.com/Brink-Thomas/pebble-site-builder">GitHub</a>
+    <a class="top__link top__cta" href="../">Open Pebble</a>
+  </header>
+  <div class="layout">
+    <nav class="sidenav" data-nav aria-label="Documentation"><noscript><a href="index.html">Documentation home</a></noscript></nav>
+    <main class="content">
+      <p class="eyebrow">Reference</p>
+      <h1>Sections &amp; the 12-column grid</h1>
+      <p class="lead">A page is a stack of <strong>sections</strong>. A section has <strong>1–4 columns</strong> side by side. Each column is a <strong>12-column grid</strong> in which blocks take <code>colSpan</code> columns. That’s the whole layout system: there are no positions or pixel sizes to set.</p>
+
+      <div class="demo">
+        <div class="demo__section"><span class="demo__label">section</span>
+          <div class="demo__cols" style="grid-template-columns:70fr 30fr">
+            <div class="demo__col"><span class="demo__label">column · width 70</span>
+              <div class="demo__grid">
+                <div class="demo__block" style="grid-column:span 12">text · colSpan 12</div>
+                <div class="demo__block" style="grid-column:span 6">image · 6</div>
+                <div class="demo__block" style="grid-column:span 6">image · 6</div>
+              </div>
+            </div>
+            <div class="demo__col"><span class="demo__label">column · width 30</span>
+              <div class="demo__grid"><div class="demo__block" style="grid-column:span 12">card · 12</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="sections">Sections</h2>
+      <p>Sections stack from top to bottom. Each one is a full-width band: its background (colour, photo, colour over the photo) runs from edge to edge of the browser, while its content stays within the page width (1100 px, centred). Use a new section whenever the background or the column layout changes.</p>
+<pre><code>{ "style": { "bgColor": "#2f6f4f", "tone": "light", "valign": "center" }, "columns": [ … ] }</code></pre>
+      <ul>
+        <li><code>tone: "light"</code> makes the text white: use it with dark colours and photos.</li>
+        <li><code>bgImage</code> + <code>overlayColor</code> + <code>overlayOpacity</code> put a photo behind the section with a tint for legibility.</li>
+        <li>Vertical padding is 2.5 × the spacing setting (40 px by default); 28 px on phones.</li>
+      </ul>
+
+      <h2 id="columns">Columns</h2>
+      <p>A section has 1 to 4 columns. Their <code>width</code>s are percentages that add up to 100; Pebble scales them if they don’t, and no column is narrower than 10. The editor offers these layouts:</p>
+      <div class="table-wrap"><table>
+        <tr><th>Layout</th><th>Widths</th><th>Good for</th></tr>
+        <tr><td>One column</td><td><code>100</code></td><td>Most sections</td></tr>
+        <tr><td>Two equal</td><td><code>50 / 50</code></td><td>Text next to a photo</td></tr>
+        <tr><td>Wide + narrow</td><td><code>70 / 30</code></td><td>A story with a sidebar</td></tr>
+        <tr><td>Narrow + wide</td><td><code>30 / 70</code></td><td>A photo or facts, then text</td></tr>
+        <tr><td>Three equal</td><td><code>33 / 34 / 33</code></td><td>Three short items</td></tr>
+      </table></div>
+      <p>Any other widths work too (e.g. <code>40 / 60</code>, or four columns of 25). A column with <code>"style": { "bgColor": "#…" }</code> becomes a padded, rounded box. <code>valign</code> on the section decides how columns of different heights line up (<code>top</code>, <code>center</code>, <code>bottom</code>).</p>
+
+      <h2 id="grid">The 12-column grid and colSpan</h2>
+      <p>Inside every column is a grid of 12 equal columns. A block’s <code>colSpan</code> says how many it covers:</p>
+      <div class="demo">
+        <div class="demo__grid" style="margin-bottom:6px"><div class="demo__block" style="grid-column:span 12">12 = full width (default)</div></div>
+        <div class="demo__grid" style="margin-bottom:6px"><div class="demo__block" style="grid-column:span 9">9 = three quarters</div><div class="demo__block" style="grid-column:span 3">3 = ¼</div></div>
+        <div class="demo__grid" style="margin-bottom:6px"><div class="demo__block" style="grid-column:span 8">8 = two thirds</div><div class="demo__block" style="grid-column:span 4">4 = ⅓</div></div>
+        <div class="demo__grid" style="margin-bottom:6px"><div class="demo__block" style="grid-column:span 6">6 = half</div><div class="demo__block" style="grid-column:span 6">6 = half</div></div>
+        <div class="demo__grid"><div class="demo__block" style="grid-column:span 4">4</div><div class="demo__block" style="grid-column:span 4">4</div><div class="demo__block" style="grid-column:span 4">4</div></div>
+      </div>
+      <ul>
+        <li>Blocks are placed in order, left to right. When the next block doesn’t fit in the row, it starts a new row. Two blocks of 6 sit side by side; a third one starts a row below.</li>
+        <li>Blocks in the same row are stretched to the same height, so cards side by side line up.</li>
+        <li>The gap between blocks is the <em>spacing</em> setting (<code>--block-spacing</code>).</li>
+        <li>The editor’s resize handle snaps to 3, 4, 6, 8, 9 and 12; any whole number from 1 to 12 is valid in the file.</li>
+        <li>Columns or colSpan? Use <strong>columns</strong> when the parts are separate (each its own list of blocks, can have its own background). Use <strong>colSpan</strong> for blocks that belong together in one flow, like a row of three cards.</li>
+      </ul>
+
+      <h2 id="phones">On phones</h2>
+      <p>Below 720 px wide, columns stack (first column on top) and every block becomes full width, in the order they appear in <code>site.json</code>. Write sections in reading order and the phone layout takes care of itself. The header is the exception: the website name and the menu button stay side by side.</p>
+
+      <h2 id="html">The HTML it produces</h2>
+<pre><code>{
+  "style": { "bgColor": "#efe7db", "valign": "center" },
+  "columns": [
+    { "width": 70, "blocks": [
+      { "type": "text",  "colSpan": 12, "data": { "html": "&lt;h2&gt;Our bread&lt;/h2&gt;" } },
+      { "type": "image", "colSpan": 6,  "data": { "src": "assets/images/rye.jpg", "alt": "Rye" } },
+      { "type": "image", "colSpan": 6,  "data": { "src": "assets/images/loaf.jpg", "alt": "Loaf" } }
+    ] },
+    { "width": 30, "style": { "bgColor": "#ffffff" }, "blocks": [
+      { "type": "card", "colSpan": 12, "data": { "title": "Opening hours", "html": "&lt;p&gt;Tue–Sat, 7–14h&lt;/p&gt;" } }
+    ] }
+  ]
+}</code></pre>
+      <p>becomes</p>
+<pre><code>&lt;section class="page-section page-section--filled" style="--section-bg:#efe7db"&gt;
+  &lt;div class="section-columns section-columns--center" style="--columns:70fr 30fr"&gt;
+    &lt;div class="section-column"&gt;
+      &lt;section class="block block-text"&gt;…&lt;/section&gt;
+      &lt;figure class="block block-image" style="grid-column:span 6"&gt;…&lt;/figure&gt;
+      &lt;figure class="block block-image" style="grid-column:span 6"&gt;…&lt;/figure&gt;
+    &lt;/div&gt;
+    &lt;div class="section-column section-column--filled" style="--column-bg:#ffffff"&gt;
+      &lt;article class="block block-card"&gt;…&lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+      <p>with this CSS from <code>global.css</code> (simplified):</p>
+<pre><code>.page-section    { position: relative; background: var(--section-bg, transparent);
+                   padding: calc(var(--block-spacing) * 2.5) 0; }
+.section-columns { max-width: var(--page-width); margin: 0 auto;
+                   padding: 0 calc(var(--block-spacing) + 8px);
+                   display: grid; grid-template-columns: var(--columns, minmax(0, 1fr));
+                   gap: calc(var(--block-spacing) * 2); align-items: start; }
+.section-column  { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+                   gap: var(--block-spacing); align-content: start; min-width: 0; }
+.section-column > .block { grid-column: span 12; }
+.section-column--filled  { background: var(--column-bg); padding: calc(var(--block-spacing) * 1.5);
+                           border-radius: var(--border-radius); }
+
+@media (max-width: 720px) {
+  .section-columns { grid-template-columns: minmax(0, 1fr); }
+  .section-column > .block { grid-column: 1 / -1 !important; }
+}</code></pre>
+
+      <h2 id="header-footer">Header and footer</h2>
+      <p>The header and footer use the same sections and columns, and are added to every page. They may also contain <code>site-title</code> and <code>menu</code> blocks. The default header is one section with <code>"valign": "center"</code> and two columns: <code>site-title</code> (40) and <code>menu</code> aligned right (60). Header sections have less padding (18 px) than page sections.</p>
+<pre><code>"header": { "sections": [ {
+  "style": { "valign": "center" },
+  "columns": [
+    { "width": 40, "blocks": [ { "type": "site-title", "colSpan": 12, "data": {} } ] },
+    { "width": 60, "blocks": [ { "type": "menu", "colSpan": 12, "data": { "align": "right" } } ] }
+  ]
+} ] }</code></pre>
+
+      <h2 id="recipes">Layout recipes</h2>
+      <div class="table-wrap"><table>
+        <tr><th>You want</th><th>Do this</th></tr>
+        <tr><td>A coloured welcome band</td><td>A section with <code>bgColor</code> (and <code>tone: "light"</code> if dark), one column, an <code>h1</code> text block and a button.</td></tr>
+        <tr><td>Text next to a photo</td><td>Two columns <code>50 / 50</code>, <code>valign: "center"</code>: text in one, image in the other.</td></tr>
+        <tr><td>Three cards in a row</td><td>One column with three cards of <code>colSpan: 4</code>.</td></tr>
+        <tr><td>A photo gallery</td><td>One column with image blocks of <code>colSpan: 4</code> (or 3), <code>ratio: "1/1"</code>, so they line up.</td></tr>
+        <tr><td>A narrower block of text</td><td><code>colSpan: 8</code> for a readable line length (it sits on the left). For centred text, use three columns <code>15 / 70 / 15</code> and leave the outer ones empty.</td></tr>
+        <tr><td>A heading with a button on the right</td><td>Text <code>colSpan: 8</code> + button <code>colSpan: 4</code>, <code>"align": "right"</code>.</td></tr>
+        <tr><td>A full-width photo band</td><td>A section with <code>bgImage</code>, <code>overlayOpacity</code> 40, <code>tone: "light"</code> and a text block.</td></tr>
+      </table></div>
+
+      <nav class="pager" data-pager></nav>
+    </main>
+  </div>
+  <script src="docs.js"></script>
+</body>
+</html>

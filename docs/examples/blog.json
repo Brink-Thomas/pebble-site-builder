@@ -1,0 +1,149 @@
+{
+  "generator": "Pebble",
+  "version": 5,
+  "settings": {
+    "siteName": "Notes from the Allotment",
+    "theme": { "primaryColor": "#2f6f4f", "secondaryColor": "#c9822b", "fontFamily": "lora", "borderRadius": 8, "blockSpacing": 18 },
+    "typography": {
+      "styles": {
+        "title": { "font": "montserrat", "size": 46, "weight": 700 },
+        "heading": { "font": "montserrat", "size": 32, "weight": 600 },
+        "subheading": { "font": "montserrat", "size": 22, "weight": 600 }
+      }
+    }
+  },
+  "blogPage": "blog.html",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "showInNavbar": true,
+      "sections": [
+        {
+          "style": { "bgColor": "#2f6f4f", "tone": "light", "valign": "center" },
+          "columns": [
+            {
+              "width": 60,
+              "blocks": [
+                { "type": "text", "colSpan": 12, "data": { "html": "<h1>Notes from the Allotment</h1><p>What I grow, what goes wrong, and what we eat at the end of it.</p>" } },
+                { "type": "button", "colSpan": 12, "data": { "label": "Read the blog", "href": "blog.html", "style": "accent", "align": "left" } }
+              ]
+            },
+            {
+              "width": 40,
+              "blocks": [
+                { "type": "text", "colSpan": 12, "data": { "html": "<blockquote>“The best time to plant a tree was twenty years ago. The second best time is now.”</blockquote>" } }
+              ]
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                { "type": "text", "colSpan": 12, "data": { "html": "<h2>Latest posts</h2>" } },
+                { "type": "blog-feed", "colSpan": 12, "data": { "limit": 3 } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "about.html",
+      "title": "About",
+      "showInNavbar": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                { "type": "text", "colSpan": 8, "data": { "html": "<h1>About me</h1><p>I took on plot 14 in 2021 knowing nothing. This blog is my notebook.</p>" } },
+                { "type": "card", "colSpan": 4, "data": { "title": "Plot 14", "html": "<p>Ten beds, one shed, too many courgettes.</p>", "border": "outline" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "blog.html",
+      "title": "Blog",
+      "showInNavbar": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                { "type": "text", "colSpan": 12, "data": { "html": "<h1>Blog</h1><p>Every post, newest first.</p>" } },
+                { "type": "blog-feed", "colSpan": 12, "data": { "limit": 0 } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "file": "blog/first-frost.html",
+      "title": "The first frost",
+      "date": "2026-11-20",
+      "excerptAuto": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                { "type": "text", "colSpan": 12, "data": { "html": "<p>It came early this year. Here is what survived, and what I will do differently.</p><h2>What survived</h2><ul><li>Leeks</li><li>Kale</li><li>Parsnips (they taste better now)</li></ul>" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "blog/seed-catalogue.html",
+      "title": "Reading the seed catalogue",
+      "date": "2026-11-02",
+      "excerpt": "My shortlist for next spring, and why I always order too much.",
+      "excerptAuto": false,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                { "type": "text", "colSpan": 12, "data": { "html": "<p>Every November the catalogue arrives and every November I circle half of it.</p>" } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "header": {
+    "sections": [
+      {
+        "style": { "valign": "center" },
+        "columns": [
+          { "width": 40, "blocks": [ { "type": "site-title", "colSpan": 12, "data": {} } ] },
+          { "width": 60, "blocks": [ { "type": "menu", "colSpan": 12, "data": { "align": "right" } } ] }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "sections": [
+      {
+        "columns": [
+          { "width": 100, "blocks": [ { "type": "text", "colSpan": 12, "data": { "html": "<p>© 2026 Notes from the Allotment</p>" } } ] }
+        ]
+      }
+    ]
+  }
+}

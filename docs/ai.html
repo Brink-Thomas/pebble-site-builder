@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Write a site with an AI – Pebble docs</title>
+  <meta name="description" content="A ready-made prompt that makes an AI write a valid Pebble site.json, and how to check and fix the result.">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>Pebble <small>Docs</small></a>
+    <span class="top__spacer"></span>
+    <button type="button" class="nav-toggle">Menu</button>
+    <a class="top__link" href="playground.html">Playground</a>
+    <a class="top__link" href="https://github.com/Brink-Thomas/pebble-site-builder">GitHub</a>
+    <a class="top__link top__cta" href="../">Open Pebble</a>
+  </header>
+  <div class="layout">
+    <nav class="sidenav" data-nav aria-label="Documentation"><noscript><a href="index.html">Documentation home</a></noscript></nav>
+    <main class="content">
+      <p class="eyebrow">Start here</p>
+      <h1>Write a site with an AI</h1>
+      <p class="lead">Because a Pebble website is one JSON file, any capable AI assistant can write a complete first version. Give it the prompt below, check the result in the playground, and publish.</p>
+
+      <h2 id="workflow">The workflow</h2>
+      <ol class="steps">
+        <li><strong>Describe the website</strong>Fill in the brief at the end of the prompt: what it’s for, the pages, the tone, the colours.</li>
+        <li><strong>Paste the prompt into your AI</strong>Copy the whole block below. It contains the rules the AI needs, so it doesn’t have to guess.</li>
+        <li><strong>Check the answer</strong>Paste the JSON it returns into the <a href="playground.html">playground</a>. If it reports problems, copy the report back to the AI: <em>“Fix these problems and return the whole file again.”</em></li>
+        <li><strong>Publish</strong>Follow <a href="quickstart.html#repo">Create a site from scratch</a> from step 1, using this file as your <code>site.json</code>.</li>
+      </ol>
+
+      <h2 id="prompt">The prompt</h2>
+      <p>For the AI to know every option, you can also attach these pages (or their text): <a href="site-json.html">site.json</a>, <a href="blocks.html">Block types</a> and <a href="layout.html">Layout</a>. The prompt alone is enough for most websites.</p>
+<pre><code>You are writing a website for Pebble, a static website builder. Return ONE file,
+site.json, as valid JSON (no comments, no trailing commas, double quotes only).
+Return only the JSON, nothing else.
+
+FORMAT (Pebble format version 5)
+{
+  "generator": "Pebble",                  // required, exactly this
+  "version": 5,                           // required
+  "settings": {
+    "siteName": "…",                      // max 80 characters
+    "theme": {
+      "primaryColor": "#rrggbb",          // buttons, links, current menu item
+      "secondaryColor": "#rrggbb",        // dates, card edges, quotes
+      "fontFamily": "classic|modern|playfair|merriweather|lora|roboto|opensans|lato|montserrat|nunito|elegant|friendly|rounded|typewriter",
+      "borderRadius": 0-40,               // roundness in px
+      "blockSpacing": 4-48                // space between blocks in px
+    },
+    "typography": { "styles": {           // optional; any subset
+      "title|heading|subheading|paragraph|small": { "font": "<fontFamily key or empty>", "size": 10-120, "lineHeight": 0.9-2.6, "weight": 300|400|500|600|700|800|900 }
+    } }
+  },
+  "blogPage": "blog.html",                // the page with the blog-feed block, if there are posts
+  "pages": [ { "file": "index.html", "title": "Home", "showInNavbar": true, "sections": [ SECTION, … ] } ],
+  "posts": [ { "file": "blog/<slug>.html", "title": "…", "date": "YYYY-MM-DD", "excerptAuto": true, "sections": [ SECTION ] } ],
+  "header": { "sections": [ SECTION ] },  // optional (default: website name left, menu right)
+  "footer": { "sections": [ SECTION ] }   // optional (default: a copyright line)
+}
+
+SECTION = { "style": { "bgColor": "#rrggbb" or "", "tone": "dark|light", "valign": "top|center|bottom" },
+            "columns": [ COLUMN, … ] }                       // 1 to 4 columns side by side
+COLUMN  = { "width": <percent>, "style": { "bgColor": "#rrggbb" or "" }, "blocks": [ BLOCK, … ] }
+          // the widths of a section's columns add up to 100 (e.g. 100 | 50+50 | 70+30 | 33+34+33)
+BLOCK   = { "type": "<type>", "colSpan": 1-12, "data": { … } }
+          // each column is a 12-column grid: colSpan 12 = full width, 6 = half, 4 = a third.
+          // Blocks fill a row left to right, then wrap. Prefer 12, 9, 8, 6, 4, 3.
+
+BLOCK TYPES and their data:
+  text       { "html": "…" }   allowed tags ONLY: h1 h2 h3 p br strong em u ul ol li a blockquote mark
+             classes allowed: p.text-small; on p/h1/h2/h3/li: align-center, align-right, align-justify;
+             mark: hl-yellow hl-green hl-blue hl-pink hl-orange. No other attributes except a href.
+             Use h1 once per page for the main title; h2 for section titles.
+  image      { "src": "assets/images/<file>.jpg" or "https://…", "alt": "…", "caption": "", "href": "", "radius": "", "ratio": "auto|16/9|4/3|1/1|3/4" }
+  card       { "src": "", "title": "…", "html": "<p>…</p>", "href": "", "linkLabel": "Read more", "bg": "", "textColor": "", "border": "accent|outline|shadow|none" }
+  button     { "label": "…", "href": "contact.html" or "https://…", "style": "primary|accent|secondary", "align": "left|center|right" }
+  blog-feed  { "limit": 3|6|12|0 }   (0 = all posts; lists the posts automatically)
+  embed      { "code": "<iframe …></iframe>" }   raw HTML for maps/videos; use sparingly
+  site-title {}                      header/footer ONLY: the website name (and logo)
+  menu       { "align": "left|center|right" }   header/footer ONLY: links to pages with showInNavbar true
+
+RULES
+- One page must have "file": "index.html" (the homepage).
+- Page files: lowercase letters, digits and dashes + ".html" (e.g. "about-us.html"). Posts: "blog/<same>".
+- Links between pages use the file name ("about.html", "blog/first-post.html").
+- Colours are 6-digit hex ("#2f6f4f"). Use "tone": "light" on sections with a dark bgColor.
+- Don't invent fields or block types; anything unknown is deleted.
+- Don't use photos unless I give you their paths; leave "src" empty instead.
+- Write real, specific text for the website (no lorem ipsum), in the language of the brief.
+
+BRIEF
+Website for: [who / what, e.g. "a small bakery in Leiden"]
+Pages: [e.g. Home, Our bread, Visit us; a blog with 2 example posts]
+Tone: [e.g. warm, simple, a bit playful]
+Colours/fonts: [e.g. warm browns, a classic serif — or "you choose"]
+Must include: [opening hours, address, email, …]
+Photos I have: [e.g. assets/images/shop.jpg (the shop front) — or "none"]</code></pre>
+
+      <h2 id="checking">Checking and fixing the result</h2>
+      <ul>
+        <li><strong>Not valid JSON?</strong> The playground shows the line and column. Typical causes: comments, a trailing comma, or quotes inside HTML that aren’t escaped (<code>\"</code>).</li>
+        <li><strong>Blocks removed?</strong> Usually an invented type (<code>"video"</code>, <code>"gallery"</code>) or a <code>menu</code> outside the header. Ask the AI to use only the listed types (an <code>embed</code> can hold a video).</li>
+        <li><strong>Pages missing?</strong> A file name with capitals or spaces (<code>"About Us.html"</code>). The playground names the page.</li>
+        <li><strong>Rich text cleaned?</strong> The AI used tags like <code>&lt;div&gt;</code>, <code>&lt;span style&gt;</code> or <code>&lt;img&gt;</code> inside text. That’s harmless (Pebble keeps the text) but you lose that formatting. Images belong in <code>image</code> blocks.</li>
+      </ul>
+      <p>Changes after publishing work the same way: download <code>site.json</code> from the repository, ask the AI for changes, check them in the playground, commit the file, then press <strong>Publish</strong> in Pebble.</p>
+
+      <h2 id="good-prompts">Tips for good results</h2>
+      <ul>
+        <li>Ask for <em>sections</em> with a clear purpose: an introduction band, three cards side by side, a call to action.</li>
+        <li>Name the colour feeling (“deep green and warm orange”) rather than leaving it to chance; the AI then picks <code>primaryColor</code> and <code>secondaryColor</code>.</li>
+        <li>Keep it small: 3–5 pages. It’s easier to add pages in Pebble than to remove an AI’s extras.</li>
+        <li>Give it your real facts (opening hours, prices, address). The AI will otherwise make some up.</li>
+      </ul>
+
+      <nav class="pager" data-pager></nav>
+    </main>
+  </div>
+  <script src="docs.js"></script>
+</body>
+</html>

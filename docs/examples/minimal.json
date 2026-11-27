@@ -1,0 +1,26 @@
+{
+  "generator": "Pebble",
+  "version": 5,
+  "settings": {
+    "siteName": "My Website"
+  },
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "showInNavbar": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                { "type": "text", "colSpan": 12, "data": { "html": "<h1>Welcome</h1><p>This website was made with Pebble.</p>" } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

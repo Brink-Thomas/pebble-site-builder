@@ -98,6 +98,7 @@ img { max-width: 100%; }
 .page-section--light .rich-text, .page-section--light .rich-text h1, .page-section--light .rich-text h2,
 .page-section--light .rich-text h3, .page-section--light .block-image__caption { color: #fff; }
 .page-section--light .rich-text a { color: #fff; }
+.page-section--light .rich-text blockquote { color: rgba(255, 255, 255, .85); border-left-color: rgba(255, 255, 255, .6); }
 .page-section--light .block-button__link--secondary { color: #fff; border-color: rgba(255, 255, 255, .85); }
 .page-section--light .block-button__link--secondary:hover { background: rgba(255, 255, 255, .15); }
 .page-section--light .section-column--filled { color: var(--text-color); }

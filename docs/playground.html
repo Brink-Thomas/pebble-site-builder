@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playground: check &amp; preview a site.json – Pebble docs</title>
+  <meta name="description" content="Paste a Pebble site.json: see every problem explained, preview the pages, and download the files.">
+  <link rel="stylesheet" href="docs.css">
+  <style>
+    .pg-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+    .pg-tools select, .pg-tools .btn { font: inherit; font-size: 14.5px; height: 38px; padding: 0 12px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); cursor: pointer; }
+    .pg-tools .btn--primary { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
+    .pg-tools label.btn { display: inline-flex; align-items: center; }
+    #input { width: 100%; min-height: 340px; padding: 12px 14px; border: 1px solid var(--line-strong); font: 13px/1.5 var(--mono); resize: vertical; tab-size: 2; }
+    #input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .report__sum { margin: 18px 0 6px; padding: 12px 14px; border: 1px solid var(--line); border-left-width: 3px; }
+    .report__sum--ok { border-left-color: var(--green); background: #f0fdf4; }
+    .report__sum--warn { border-left-color: #d97706; background: var(--warn-bg); }
+    .report__sum--error { border-left-color: var(--danger); background: #fef3f2; }
+    .report__stats { color: var(--muted); font-size: 14px; }
+    .report__list { list-style: none; padding: 0; margin: 0 0 18px; border: 1px solid var(--line); }
+    .report__item { display: grid; grid-template-columns: 74px minmax(0, 260px) 1fr; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 14px; align-items: baseline; }
+    .report__item:last-child { border-bottom: 0; }
+    .report__item code { white-space: normal; word-break: break-all; font-size: 12.5px; }
+    .report__level { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .report__item--error .report__level { color: var(--danger); }
+    .report__item--warn .report__level { color: #b45309; }
+    .report__item--info .report__level { color: var(--muted); }
+    .pg-frame-wrap { border: 1px solid var(--line); background: var(--sunk); padding: 12px; display: flex; justify-content: center; }
+    #preview-frame { width: 100%; height: 640px; border: 1px solid var(--line); background: #fff; transition: width .2s; }
+    #preview-frame.is-phone { width: 390px; }
+    @media (max-width: 700px) { .report__item { grid-template-columns: 1fr; gap: 2px; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>Pebble <small>Docs</small></a>
+    <span class="top__spacer"></span>
+    <button type="button" class="nav-toggle">Menu</button>
+    <a class="top__link" href="https://github.com/Brink-Thomas/pebble-site-builder">GitHub</a>
+    <a class="top__link top__cta" href="../">Open Pebble</a>
+  </header>
+  <div class="layout">
+    <nav class="sidenav" data-nav aria-label="Documentation"><noscript><a href="index.html">Documentation home</a></noscript></nav>
+    <main class="content content--wide">
+      <p class="eyebrow">Tools</p>
+      <h1>Playground: check &amp; preview</h1>
+      <p class="lead">Paste a <code>site.json</code> (yours, or one an AI wrote). The playground runs Pebble’s own code: it explains everything Pebble would remove or change, shows the pages exactly as they will be published, and gives you the files.</p>
+
+      <div class="pg-tools">
+        <select id="starter" aria-label="Load a starter">
+          <option value="">Load a starter…</option>
+          <option value="minimal">Minimal (one page)</option>
+          <option value="blog">Blog</option>
+          <option value="business">Small business</option>
+          <option value="garden">My Garden Diary (the practice website)</option>
+        </select>
+        <label class="btn">Open a file…<input type="file" id="file" accept=".json,application/json" hidden></label>
+        <span class="top__spacer"></span>
+        <button type="button" class="btn btn--primary" id="btn-check">Check <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
+      </div>
+      <textarea id="input" spellcheck="false" aria-label="site.json" placeholder='{ "generator": "Pebble", "version": 5, … }'></textarea>
+
+      <div id="results" hidden>
+        <div id="report" aria-live="polite"></div>
+
+        <div id="preview-area" hidden>
+          <h2 id="preview">Preview</h2>
+          <div class="pg-tools">
+            <select id="preview-page" aria-label="Page to preview"></select>
+            <label class="btn"><input type="checkbox" id="phone">&nbsp;Phone size</label>
+            <span class="top__spacer"></span>
+            <button type="button" class="btn" id="btn-json">Download cleaned site.json</button>
+            <button type="button" class="btn btn--primary" id="btn-zip">Download all files (.zip)</button>
+          </div>
+          <div class="pg-frame-wrap"><iframe id="preview-frame" title="Page preview" sandbox="allow-same-origin allow-popups"></iframe></div>
+          <p class="report__stats">Links between pages work in the preview. Photos stored in your repository (<code>assets/images/…</code>) can’t be shown here and appear as grey boxes; photos with a full <code>https://</code> address are shown. Embed code doesn’t run in the preview.</p>
+          <div class="note">
+            <p><strong>The .zip</strong> holds <code>site.json</code>, <code>global.css</code>, <code>theme.css</code> (if any) and every page. Upload it all to the root of your repository and the website works right away, even before you open it in Pebble. If you only upload <code>site.json</code>, open the website in Pebble and press <strong>Publish</strong> once. See <a href="quickstart.html">Create a site from scratch</a>.</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="pager" data-pager></nav>
+    </main>
+  </div>
+  <script src="../lib/design.js"></script>
+  <script src="../lib/site-state.js"></script>
+  <script src="../lib/compiler.js"></script>
+  <script src="docs.js"></script>
+  <script src="playground.js"></script>
+</body>
+</html>

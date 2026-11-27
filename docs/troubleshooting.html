@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troubleshooting – Pebble docs</title>
+  <meta name="description" content="Fixes for common problems when creating a Pebble website: the site doesn't appear, the file isn't valid, pages or photos are missing, changes don't show.">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>Pebble <small>Docs</small></a>
+    <span class="top__spacer"></span>
+    <button type="button" class="nav-toggle">Menu</button>
+    <a class="top__link" href="playground.html">Playground</a>
+    <a class="top__link" href="https://github.com/Brink-Thomas/pebble-site-builder">GitHub</a>
+    <a class="top__link top__cta" href="../">Open Pebble</a>
+  </header>
+  <div class="layout">
+    <nav class="sidenav" data-nav aria-label="Documentation"><noscript><a href="index.html">Documentation home</a></noscript></nav>
+    <main class="content">
+      <p class="eyebrow">Tools</p>
+      <h1>Troubleshooting</h1>
+      <p class="lead">The most common problems when creating a Pebble website, and how to fix them. For anything to do with the contents of <code>site.json</code>, the <a href="playground.html">playground</a> is the fastest check.</p>
+
+      <h2 id="not-listed">My website doesn’t appear under “Your websites”</h2>
+      <p>Pebble lists a repository when all of these are true:</p>
+      <ul>
+        <li><strong>GitHub Pages is on.</strong> <em>Settings → Pages</em> shows a source. Pebble only lists repositories with Pages switched on.</li>
+        <li><strong>You can write to it</strong>: it’s yours, or you’re a collaborator with write access, or it belongs to an organisation where you can push.</li>
+        <li><strong>It has a <code>site.json</code> with <code>"generator": "Pebble"</code></strong> in the root of the draft branch (<code>dev</code>) or the published branch, or an <code>index.html</code> made by Pebble.</li>
+      </ul>
+      <p>Where it shows up instead:</p>
+      <ul>
+        <li><em>Other websites → “Made with another tool”</em>: there’s an <code>index.html</code> that Pebble didn’t make. Pebble never overwrites a website it didn’t make. Delete or rename that <code>index.html</code> (keep a copy) if you want Pebble to take over.</li>
+        <li><em>“Set up in a way Pebble can’t edit”</em>: Pages publishes from a folder like <code>/docs</code>. Switch it to <code>/ (root)</code>.</li>
+      </ul>
+      <p>The list is read when the page loads: reload it after changing settings.</p>
+
+      <h2 id="invalid-json">“This isn’t valid JSON”</h2>
+      <p>The playground shows the line and column. Typical causes:</p>
+      <ul>
+        <li>A comma after the last item of a list or object: <code>[1, 2, ]</code>.</li>
+        <li>Comments (<code>// …</code>): JSON has none.</li>
+        <li>Single quotes instead of double quotes: <code>'title'</code>.</li>
+        <li>Double quotes inside HTML that aren’t escaped: write <code>"&lt;a href=\"about.html\"&gt;"</code>.</li>
+        <li>A line break inside a string: write <code>\n</code> or keep it on one line.</li>
+      </ul>
+      <p>If <code>site.json</code> in the repository isn’t valid JSON, Pebble refuses to open the website (“site.json has a mistake in it”) rather than risk overwriting it. Fix the file (the playground shows where), commit it, and reload Pebble.</p>
+
+      <h2 id="missing">A page, post or block is missing</h2>
+      <ul>
+        <li><strong>Page or post</strong>: its <code>file</code> isn’t valid (capitals, spaces, accents, no <code>.html</code>, a post outside <code>blog/</code>) or is used twice.</li>
+        <li><strong>Block</strong>: its <code>type</code> isn’t one of Pebble’s eight, or it’s a <code>site-title</code>/<code>menu</code> outside the header and footer.</li>
+        <li><strong>Columns</strong>: a section has more than four; the extra ones are removed with their blocks.</li>
+        <li><strong>Not in the menu</strong>: the page has <code>"showInNavbar": false</code>, or the header has no <code>menu</code> block.</li>
+        <li><strong>No posts on the blog page</strong>: the page needs a <code>blog-feed</code> block.</li>
+      </ul>
+
+      <h2 id="photos">Photos don’t show</h2>
+      <ul>
+        <li>The path must match the file exactly, including capitals: <code>assets/images/Shop.JPG</code> ≠ <code>assets/images/shop.jpg</code>.</li>
+        <li>Paths start at the site root, without a leading slash: <code>assets/images/shop.jpg</code>, not <code>/assets/images/shop.jpg</code> (a leading slash breaks on <code>username.github.io/repo/</code> addresses). Also inside blog posts: Pebble adds the <code>../</code>.</li>
+        <li>The photo must be committed to the branch that is published (and to <code>dev</code>, if Pebble shows the draft).</li>
+        <li>In the playground, photos from the repository can’t be shown (grey boxes); that’s expected.</li>
+      </ul>
+
+      <h2 id="not-live">My changes don’t appear on the website</h2>
+      <ul>
+        <li><strong>Save draft isn’t Publish.</strong> A draft lives on the <code>dev</code> branch; visitors see the published branch. Press <strong>Publish</strong>.</li>
+        <li><strong>GitHub Pages takes a minute or two</strong> after each publish. The repository’s <em>Actions</em> tab shows “pages build and deployment”.</li>
+        <li><strong>Your browser shows an old copy</strong>: reload with <kbd>Ctrl</kbd>+<kbd>F5</kbd> (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> on a Mac).</li>
+        <li><strong>You edited <code>site.json</code> on GitHub</strong> but nothing changed: the pages are only rebuilt when Pebble saves. Open the website in Pebble and press <strong>Publish</strong>. If there’s a <code>dev</code> branch, Pebble opens that one: make the edit there (or delete <code>dev</code> after publishing).</li>
+        <li><strong>You edited an <code>.html</code> file by hand</strong>: Pebble overwrote it on the next save. Change <code>site.json</code>, <code>theme.css</code> or use an embed block instead (see <a href="output.html#ownership">which files Pebble owns</a>).</li>
+      </ul>
+
+      <h2 id="conflict">“Your website was changed somewhere else”</h2>
+      <p>The published branch changed since Pebble opened the website (an edit on GitHub, another computer). Pebble asks before replacing those changes: <em>Publish my version</em> writes what you see in Pebble over the pages you changed; other changes are kept. If unsure, choose <em>Not now</em>, reload Pebble, and check.</p>
+
+      <h2 id="signin">I can’t sign in</h2>
+      <ul>
+        <li>When GitHub asks whether Pebble may access your repositories, allow it. Pebble needs write access to save and publish.</li>
+        <li>“For your safety, please connect your hosting account again”: the connection expired or was revoked. Press <strong>Connect GitHub</strong> again.</li>
+        <li>For an organisation’s repositories, the organisation may have to approve the Pebble app (<em>GitHub → Settings → Applications → Authorized OAuth Apps</em>).</li>
+        <li>You can always try Pebble without an account in the <a href="../?demo=1">practice website</a>.</li>
+      </ul>
+
+      <h2 id="old-files">My repository has site-config.json, header.html and footer.html</h2>
+      <p>It was made by an older Pebble (v2–v4). Open it in Pebble: it converts the website to <code>site.json</code> by itself and asks you to press <strong>Publish</strong> once. That publish writes <code>site.json</code> and the new pages and removes the three old files. Don’t write new websites in that format.</p>
+
+      <nav class="pager" data-pager></nav>
+    </main>
+  </div>
+  <script src="docs.js"></script>
+</body>
+</html>

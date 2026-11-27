@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create a site from scratch – Pebble docs</title>
+  <meta name="description" content="Step by step: create a GitHub repository, write site.json, add photos, switch on GitHub Pages and publish your Pebble website.">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>Pebble <small>Docs</small></a>
+    <span class="top__spacer"></span>
+    <button type="button" class="nav-toggle">Menu</button>
+    <a class="top__link" href="playground.html">Playground</a>
+    <a class="top__link" href="https://github.com/Brink-Thomas/pebble-site-builder">GitHub</a>
+    <a class="top__link top__cta" href="../">Open Pebble</a>
+  </header>
+  <div class="layout">
+    <nav class="sidenav" data-nav aria-label="Documentation"><noscript><a href="index.html">Documentation home</a></noscript></nav>
+    <main class="content">
+      <p class="eyebrow">Start here</p>
+      <h1>Create a site from scratch</h1>
+      <p class="lead">Everything from an empty GitHub account to a live website you can edit in Pebble. Takes about 15 minutes the first time.</p>
+
+      <div class="tip">
+        <p><strong>The shortest way:</strong> open <a href="../">Pebble</a>, press <strong>Connect GitHub</strong>, then <strong>Create New Site</strong> and type a name. Pebble creates the repository, writes a starter <code>site.json</code> and the pages, and switches on GitHub Pages for you. Use the steps below when you want to start from your own (or an AI’s) <code>site.json</code>.</p>
+      </div>
+
+      <h2 id="before">Before you start</h2>
+      <ul>
+        <li>A <a href="https://github.com/signup">GitHub account</a> (free). That’s the hosting.</li>
+        <li>A text editor for JSON (any will do; one that highlights JSON errors helps, e.g. VS Code).</li>
+        <li>Optional: photos for the website, as JPG, PNG or WebP, ideally no wider than 1600 px.</li>
+      </ul>
+
+      <h2 id="steps">Step by step</h2>
+      <ol class="steps">
+        <li id="repo"><strong>Create a repository</strong>
+          On GitHub, go to <a href="https://github.com/new">github.com/new</a>.
+          <ul>
+            <li><strong>Name</strong>: lowercase with dashes, e.g. <code>maple-street-bakery</code>. The website will be at <code>https://&lt;username&gt;.github.io/maple-street-bakery/</code>. Name it <code>&lt;username&gt;.github.io</code> to get <code>https://&lt;username&gt;.github.io/</code> instead.</li>
+            <li><strong>Public</strong>. GitHub Pages is free for public repositories (private ones need a paid plan).</li>
+            <li>Tick <em>Add a README file</em>, so the repository has a <code>main</code> branch.</li>
+          </ul>
+        </li>
+        <li id="write"><strong>Write <code>site.json</code></strong>
+          Start from a <a href="starters.html">starter file</a>, or <a href="ai.html">let an AI write one</a>. The smallest useful file:
+<pre><code>{
+  "generator": "Pebble",
+  "version": 5,
+  "settings": { "siteName": "Maple Street Bakery" },
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "showInNavbar": true,
+      "sections": [
+        { "columns": [
+          { "width": 100, "blocks": [
+            { "type": "text", "colSpan": 12,
+              "data": { "html": "&lt;h1&gt;Fresh bread every morning&lt;/h1&gt;&lt;p&gt;Open Tue–Sat.&lt;/p&gt;" } }
+          ] }
+        ] }
+      ]
+    }
+  ]
+}</code></pre>
+          Everything you leave out gets a sensible default: the header (website name + menu), the footer, colours and fonts. The full format is in the <a href="site-json.html">site.json reference</a>; layouts in <a href="layout.html">Sections &amp; the grid</a>.
+        </li>
+        <li id="check"><strong>Check it in the playground</strong>
+          Paste the file into the <a href="playground.html">playground</a>. It explains every problem in plain words (a bad file name, an unknown block type, a missing quote), shows the pages as they will look, and lets you download a cleaned <code>site.json</code> or all the files as a .zip.
+        </li>
+        <li id="photos"><strong>Add photos (optional)</strong>
+          Put them in <code>assets/images/</code> in the repository and refer to them by their path from the root:
+<pre><code>{ "type": "image", "colSpan": 6, "data": { "src": "assets/images/sourdough.jpg", "alt": "A sourdough loaf" } }</code></pre>
+          Paths are case-sensitive (<code>Sourdough.JPG</code> ≠ <code>sourdough.jpg</code>). A full <code>https://</code> address also works. Photos uploaded later in Pebble go to the same folder.
+        </li>
+        <li id="upload"><strong>Upload to the repository</strong>
+          On the repository page: <em>Add file → Upload files</em>. Drag in <code>site.json</code> (and the <code>assets</code> folder, if any) and press <em>Commit changes</em> on <code>main</code>.
+          <br>Or, with git:
+<pre><code>git clone https://github.com/&lt;username&gt;/maple-street-bakery.git
+cd maple-street-bakery
+# copy site.json (and assets/) here
+git add site.json assets
+git commit -m "Add Pebble website"
+git push</code></pre>
+          <span class="c">Want it online before opening Pebble? Upload the playground’s .zip contents instead: they include the compiled pages.</span>
+        </li>
+        <li id="pages"><strong>Switch on GitHub Pages</strong>
+          In the repository: <em>Settings → Pages</em>. Under <em>Build and deployment</em> choose <strong>Source: Deploy from a branch</strong>, branch <strong><code>main</code></strong>, folder <strong><code>/ (root)</code></strong>, and save.
+          <div class="warn"><p>Pebble only works with the <strong>root</strong> folder. A website published from <code>/docs</code> or by a GitHub Actions workflow is listed as “set up in a way Pebble can’t edit”.</p></div>
+        </li>
+        <li id="publish"><strong>Open it in Pebble and publish</strong>
+          Go to <a href="../">Pebble</a> and press <strong>Connect GitHub</strong> (allow access when GitHub asks). Your website appears under <em>Your websites</em> with “Not online yet — open it and press Publish”. Open it, look around, and press <strong>Publish</strong>. Pebble writes <code>index.html</code>, every other page and <code>global.css</code>.
+          <br>After a minute or two the website is live at the address shown in <em>Settings → Pages</em>.
+        </li>
+      </ol>
+
+      <h2 id="after">After the first publish</h2>
+      <ul>
+        <li>Edit in Pebble from now on. <em>Save draft</em> keeps changes on the <code>dev</code> branch (not visible to visitors); <em>Publish</em> puts them live.</li>
+        <li>You can still edit <code>site.json</code> by hand (or have an AI change it). Commit it to the live branch, open the website in Pebble and press <strong>Publish</strong> to rebuild the pages. If a <code>dev</code> branch exists, edit it there instead (or delete <code>dev</code> first), because Pebble opens the draft when there is one.</li>
+        <li>Don’t edit the generated <code>.html</code> files or <code>global.css</code>: the next save overwrites them. Use <code>theme.css</code> and embed blocks: see <a href="output.html">Published HTML &amp; custom pages</a>.</li>
+      </ul>
+
+      <h2 id="domain">Your own domain (optional)</h2>
+      <ol>
+        <li>In <em>Settings → Pages → Custom domain</em>, enter e.g. <code>www.maplestreetbakery.com</code> and save. GitHub adds a <code>CNAME</code> file to the repository (Pebble leaves it alone).</li>
+        <li>At your domain registrar, add a <code>CNAME</code> DNS record pointing <code>www</code> to <code>&lt;username&gt;.github.io</code> (for the bare domain, use the A records listed in <a href="https://docs.github.com/pages/configuring-a-custom-domain-for-your-github-pages-site">GitHub’s guide</a>).</li>
+        <li>When the certificate is ready, tick <em>Enforce HTTPS</em>.</li>
+      </ol>
+      <p>Links inside a Pebble website are relative, so nothing in <code>site.json</code> changes.</p>
+
+      <h2 id="checklist">Checklist</h2>
+      <ul>
+        <li><code>"generator": "Pebble"</code> and <code>"version": 5</code> at the top of <code>site.json</code>.</li>
+        <li>A page with <code>"file": "index.html"</code>.</li>
+        <li>File names: lowercase letters, digits and dashes, ending in <code>.html</code>; posts in <code>blog/</code>.</li>
+        <li>The playground says <em>Valid</em> (or only shows changes you’re happy with).</li>
+        <li>Photos exist at the paths you used.</li>
+        <li>GitHub Pages: deploy from <code>main</code>, folder <code>/ (root)</code>.</li>
+        <li>You have write access to the repository (your own, or as a collaborator).</li>
+      </ul>
+      <p>Stuck? See <a href="troubleshooting.html">Troubleshooting</a>.</p>
+
+      <nav class="pager" data-pager></nav>
+    </main>
+  </div>
+  <script src="docs.js"></script>
+</body>
+</html>

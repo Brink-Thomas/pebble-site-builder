@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>site.json reference – Pebble docs</title>
+  <meta name="description" content="The complete Pebble site.json format: settings, pages, posts, header, footer, sections, columns and blocks, with every field, default and limit.">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>Pebble <small>Docs</small></a>
+    <span class="top__spacer"></span>
+    <button type="button" class="nav-toggle">Menu</button>
+    <a class="top__link" href="playground.html">Playground</a>
+    <a class="top__link" href="https://github.com/Brink-Thomas/pebble-site-builder">GitHub</a>
+    <a class="top__link top__cta" href="../">Open Pebble</a>
+  </header>
+  <div class="layout">
+    <nav class="sidenav" data-nav aria-label="Documentation"><noscript><a href="index.html">Documentation home</a></noscript></nav>
+    <main class="content">
+      <p class="eyebrow">Reference</p>
+      <h1>site.json</h1>
+      <p class="lead">The complete format (version 5). Every field is optional unless marked <strong>required</strong>; anything left out gets the default shown. Pebble validates the file when it opens it: unknown fields are removed and invalid values are replaced by their default. The <a href="playground.html">playground</a> lists exactly what it would change.</p>
+
+      <h2 id="top-level">Top level</h2>
+<pre><code>{
+  "generator": "Pebble",
+  "version": 5,
+  "settings": { … },
+  "blogPage": "blog.html",
+  "pages":  [ PAGE, … ],
+  "posts":  [ POST, … ],
+  "header": { "sections": [ SECTION, … ] },
+  "footer": { "sections": [ SECTION, … ] }
+}</code></pre>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Type</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>generator</code></td><td>string</td><td><strong>required</strong></td><td>Exactly <code>"Pebble"</code>. Without it, Pebble doesn’t recognise the repository as a Pebble website.</td></tr>
+        <tr><td><code>version</code></td><td>number</td><td><code>5</code></td><td>The format version.</td></tr>
+        <tr><td><code>settings</code></td><td>object</td><td>defaults</td><td>Website-wide settings: <a href="#settings">below</a>.</td></tr>
+        <tr><td><code>blogPage</code></td><td>string</td><td><code>""</code></td><td>The file of the page that lists the posts. If empty, Pebble picks a page with a <code>blog-feed</code> block. Must be one of <code>pages</code>.</td></tr>
+        <tr><td><code>pages</code></td><td>array</td><td>a Home page</td><td>In menu order. A page with <code>"file": "index.html"</code> is added if missing.</td></tr>
+        <tr><td><code>posts</code></td><td>array</td><td><code>[]</code></td><td>Blog posts. Their order doesn’t matter: lists are sorted by date.</td></tr>
+        <tr><td><code>header</code>, <code>footer</code></td><td>object</td><td>Pebble’s default</td><td>Shown on every page. Header default: website name (40%) + menu aligned right (60%). Footer default: <code>© &lt;year&gt; &lt;site name&gt;</code>.</td></tr>
+      </table></div>
+
+      <h2 id="settings">settings</h2>
+<pre><code>"settings": {
+  "siteName": "Maple Street Bakery",
+  "theme": { "primaryColor": "#b85c38", "secondaryColor": "#6b8b4f", "fontFamily": "classic", "borderRadius": 14, "blockSpacing": 16 },
+  "typography": { "styles": { … }, "customFont": null },
+  "branding": { "logo": "", "logoHeight": 44, "logoMode": "logo-name", "favicon": "" },
+  "hero": { "enabled": false, "src": "", "position": "below", "size": "medium" },
+  "customCss": ""
+}</code></pre>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Values</th><th>Default</th><th>What it does</th></tr>
+        <tr><td><code>siteName</code></td><td>text, max 80</td><td><code>"My website"</code></td><td>Shown by the <code>site-title</code> block and in every browser-tab title (<em>Page – Site name</em>).</td></tr>
+        <tr><td><code>theme.primaryColor</code></td><td><code>#rrggbb</code></td><td><code>#b85c38</code></td><td>“Main color”: buttons, links, the current menu item. → <code>--primary-color</code></td></tr>
+        <tr><td><code>theme.secondaryColor</code></td><td><code>#rrggbb</code></td><td><code>#6b8b4f</code></td><td>“Second color”: dates, card edges, quotes. → <code>--secondary-color</code></td></tr>
+        <tr><td><code>theme.fontFamily</code></td><td>a font key</td><td><code>classic</code></td><td>The website font. Keys: <a href="design.html#fonts">Fonts</a>. <code>custom</code> uses <code>typography.customFont</code>.</td></tr>
+        <tr><td><code>theme.borderRadius</code></td><td>0–40</td><td><code>14</code></td><td>“Roundness” in px. → <code>--border-radius</code></td></tr>
+        <tr><td><code>theme.blockSpacing</code></td><td>4–48</td><td><code>16</code></td><td>“Spacing” between blocks in px. → <code>--block-spacing</code></td></tr>
+        <tr><td><code>typography</code></td><td>object</td><td>defaults</td><td>The five text styles and an optional Google Font: <a href="#typography">below</a>.</td></tr>
+        <tr><td><code>branding.logo</code></td><td>image path</td><td><code>""</code></td><td>A logo shown by the <code>site-title</code> block.</td></tr>
+        <tr><td><code>branding.logoHeight</code></td><td>16–140</td><td><code>44</code></td><td>Logo height in px.</td></tr>
+        <tr><td><code>branding.logoMode</code></td><td><code>logo-name</code> | <code>logo</code></td><td><code>logo-name</code></td><td>Logo with the website name, or the logo only.</td></tr>
+        <tr><td><code>branding.favicon</code></td><td>image path</td><td><code>""</code></td><td>The browser-tab icon (<code>&lt;link rel="icon"&gt;</code> on every page).</td></tr>
+        <tr><td><code>hero.enabled</code></td><td>boolean</td><td><code>false</code></td><td>A big photo in the header of every page. Ignored without a valid <code>src</code>.</td></tr>
+        <tr><td><code>hero.src</code></td><td>image path</td><td><code>""</code></td><td></td></tr>
+        <tr><td><code>hero.position</code></td><td><code>below</code> | <code>behind</code></td><td><code>below</code></td><td>A banner below the header’s sections, or behind them (with white text and a dark gradient).</td></tr>
+        <tr><td><code>hero.size</code></td><td><code>small</code> | <code>medium</code> | <code>large</code></td><td><code>medium</code></td><td>220 / 360 / 520 px tall (below) or 240 / 380 / 560 px (behind).</td></tr>
+        <tr><td><code>customCss</code></td><td>CSS text</td><td><code>""</code></td><td>Extra CSS, published as <code>theme.css</code> and loaded after <code>global.css</code>. See <a href="design.html#theme-css">theme.css</a>.</td></tr>
+      </table></div>
+
+      <h3 id="typography">settings.typography</h3>
+<pre><code>"typography": {
+  "styles": {
+    "title":      { "name": "Main Heading", "font": "", "size": 48, "lineHeight": 1.15, "weight": 700 },
+    "heading":    { "name": "Heading",      "font": "", "size": 36, "lineHeight": 1.2,  "weight": 600 },
+    "subheading": { "name": "Subheading",   "font": "", "size": 24, "lineHeight": 1.3,  "weight": 600 },
+    "paragraph":  { "name": "Paragraph",    "font": "", "size": 18, "lineHeight": 1.65, "weight": 400 },
+    "small":      { "name": "Small text",   "font": "", "size": 14, "lineHeight": 1.5,  "weight": 400 }
+  },
+  "customFont": null
+}</code></pre>
+      <div class="table-wrap"><table>
+        <tr><th>Style</th><th>HTML</th><th>Field limits</th></tr>
+        <tr><td><code>title</code></td><td><code>&lt;h1&gt;</code></td><td rowspan="5"><code>name</code>: max 30 (the label in the editor’s text toolbar)<br><code>font</code>: <code>""</code> (= the website font), a <a href="design.html#fonts">font key</a> or <code>custom</code><br><code>size</code>: 10–120 (px)<br><code>lineHeight</code>: 0.9–2.6<br><code>weight</code>: 300, 400, 500, 600, 700, 800, 900</td></tr>
+        <tr><td><code>heading</code></td><td><code>&lt;h2&gt;</code></td></tr>
+        <tr><td><code>subheading</code></td><td><code>&lt;h3&gt;</code></td></tr>
+        <tr><td><code>paragraph</code></td><td><code>&lt;p&gt;</code></td></tr>
+        <tr><td><code>small</code></td><td><code>&lt;p class="text-small"&gt;</code></td></tr>
+      </table></div>
+      <p>You can give only the styles and fields you want to change; the rest keep their defaults. <code>customFont</code> is <code>{ "name": "Dancing Script", "url": "https://fonts.googleapis.com/css2?family=Dancing+Script…" }</code>. Only <code>fonts.googleapis.com</code> is accepted, and Pebble rebuilds the URL from the family name, so the easiest is to give just the name: <code>{ "name": "Dancing Script" }</code>.</p>
+
+      <h2 id="pages">pages</h2>
+<pre><code>{ "file": "about.html", "title": "About me", "showInNavbar": true, "sections": [ SECTION, … ] }</code></pre>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Values</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>file</code></td><td><code>^[a-z0-9][a-z0-9-]{0,60}\.html$</code></td><td><strong>required</strong></td><td>The page’s address. Lowercase letters, digits and dashes. Not <code>header.html</code> or <code>footer.html</code>. Unique. A page with an invalid name is removed.</td></tr>
+        <tr><td><code>title</code></td><td>text, max 80</td><td>from the file name</td><td>Menu label, browser-tab title.</td></tr>
+        <tr><td><code>showInNavbar</code></td><td>boolean</td><td><code>true</code></td><td><code>true</code>: in the menu (“Main Menu” in the editor). <code>false</code>: published but not linked from the menu (“Other Pages”).</td></tr>
+        <tr><td><code>sections</code></td><td>array</td><td>one empty section</td><td><a href="#sections">Sections</a>.</td></tr>
+        <tr><td><code>id</code></td><td>string</td><td>generated</td><td>Used by the editor only; never published. You don’t need to write ids.</td></tr>
+      </table></div>
+      <p>The order of <code>pages</code> is the order of the menu (pages with <code>showInNavbar: false</code> are skipped).</p>
+
+      <h2 id="posts">posts</h2>
+<pre><code>{ "file": "blog/first-frost.html", "title": "The first frost", "date": "2026-11-20",
+  "thumbnail": "assets/images/frost.jpg", "excerpt": "", "excerptAuto": true, "sections": [ SECTION, … ] }</code></pre>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Values</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>file</code></td><td><code>blog/</code> + page file rule</td><td><strong>required</strong></td><td>E.g. <code>blog/first-frost.html</code>.</td></tr>
+        <tr><td><code>title</code></td><td>text, max 140</td><td>from the file name</td><td>Shown as the post’s heading and in blog lists.</td></tr>
+        <tr><td><code>date</code></td><td><code>YYYY-MM-DD</code></td><td>today</td><td>Posts are listed newest first. Shown as e.g. “20 November 2026”.</td></tr>
+        <tr><td><code>thumbnail</code></td><td>image path</td><td><code>""</code></td><td>The cover photo: top of the post and in blog lists.</td></tr>
+        <tr><td><code>excerpt</code></td><td>text, max 400</td><td><code>""</code></td><td>The summary in blog lists, and the page’s meta description.</td></tr>
+        <tr><td><code>excerptAuto</code></td><td>boolean</td><td><code>true</code></td><td><code>true</code>: Pebble writes the excerpt from the first words of the post’s text (about 160 characters). Set <code>false</code> to use your own <code>excerpt</code>.</td></tr>
+        <tr><td><code>sections</code></td><td>array</td><td>one empty section</td><td>The post’s body. The date, title and cover are added above it automatically.</td></tr>
+      </table></div>
+      <p>Posts appear on the website through the <a href="blocks.html#blog-feed"><code>blog-feed</code></a> block. Add one to the page in <code>blogPage</code> (and maybe a short one, <code>"limit": 3</code>, on the homepage).</p>
+
+      <h2 id="sections">Sections, columns and blocks</h2>
+<pre><code>SECTION = {
+  "style": { "bgColor": "", "bgImage": "", "overlayColor": "#000000", "overlayOpacity": 0, "tone": "dark", "valign": "top" },
+  "columns": [ COLUMN, … ]                <span class="c">1 to 4</span>
+}
+COLUMN = {
+  "width": 100,                           <span class="c">percent; a section's widths add up to 100</span>
+  "style": { "bgColor": "" },
+  "blocks": [ BLOCK, … ]
+}
+BLOCK = {
+  "type": "text",                         <span class="c">see Block types</span>
+  "colSpan": 12,                          <span class="c">1–12 of the column's 12-column grid</span>
+  "data": { … }                           <span class="c">depends on the type</span>
+}</code></pre>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Values</th><th>Default</th><th>What it does</th></tr>
+        <tr><td><code>style.bgColor</code></td><td><code>#rrggbb</code> or <code>""</code></td><td><code>""</code></td><td>Background colour, edge to edge.</td></tr>
+        <tr><td><code>style.bgImage</code></td><td>image path or <code>""</code></td><td><code>""</code></td><td>Background photo (covers the section).</td></tr>
+        <tr><td><code>style.overlayColor</code></td><td><code>#rrggbb</code></td><td><code>#000000</code></td><td>A colour laid over the background photo…</td></tr>
+        <tr><td><code>style.overlayOpacity</code></td><td>0–90</td><td><code>30</code> with a photo, else <code>0</code></td><td>…at this strength in %. Only used with <code>bgImage</code>.</td></tr>
+        <tr><td><code>style.tone</code></td><td><code>dark</code> | <code>light</code></td><td><code>dark</code></td><td><code>light</code> = white text, for dark backgrounds and photos.</td></tr>
+        <tr><td><code>style.valign</code></td><td><code>top</code> | <code>center</code> | <code>bottom</code></td><td><code>top</code></td><td>How columns of different heights line up.</td></tr>
+        <tr><td><code>columns</code></td><td>1–4 columns</td><td>one column</td><td>Extra columns beyond 4 are removed (with their blocks).</td></tr>
+        <tr><td><code>column.width</code></td><td>number</td><td>equal shares</td><td>Scaled so the section’s widths add up to 100; each is at least 10.</td></tr>
+        <tr><td><code>column.style.bgColor</code></td><td><code>#rrggbb</code> or <code>""</code></td><td><code>""</code></td><td>A soft box behind the column (padded, rounded).</td></tr>
+        <tr><td><code>block.type</code></td><td>a block type</td><td><strong>required</strong></td><td>Unknown types are removed. <code>site-title</code> and <code>menu</code> only in the header and footer.</td></tr>
+        <tr><td><code>block.colSpan</code></td><td>1–12</td><td><code>12</code></td><td>Width inside the column. Blocks fill a row, then wrap. See <a href="layout.html#grid">the grid</a>.</td></tr>
+        <tr><td><code>block.data</code></td><td>object</td><td>the type’s defaults</td><td>See <a href="blocks.html">Block types</a>.</td></tr>
+      </table></div>
+
+      <h2 id="values">Values Pebble accepts</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Kind</th><th>Accepted</th></tr>
+        <tr><td>Colours</td><td>6-digit hex: <code>#2f6f4f</code> (any case; stored lowercase). Not <code>red</code>, <code>#fff</code> or <code>rgb()</code>.</td></tr>
+        <tr><td>Image paths</td><td>A path from the site root (<code>assets/images/x.jpg</code>), <code>https://…</code>, or <code>data:image/…</code>. Not <code>javascript:</code>.</td></tr>
+        <tr><td>Links (<code>href</code>)</td><td>A page or post file (<code>about.html</code>, <code>blog/x.html</code>), <code>https://…</code>, <code>mailto:</code>, <code>tel:</code>, or <code>#anchor</code>.</td></tr>
+        <tr><td>Numbers</td><td>Numbers or numeric strings; clamped to the field’s range.</td></tr>
+        <tr><td>Rich text (<code>html</code>)</td><td>The allow-list in <a href="blocks.html#rich-text">Block types → Rich text</a>.</td></tr>
+      </table></div>
+      <p>Paths are always written from the site root, also inside blog posts: Pebble adds the <code>../</code> when it builds pages in <code>blog/</code>.</p>
+
+      <h2 id="example">A complete example</h2>
+      <p>The <a href="starters.html">starter files</a> are complete, valid examples. The practice website’s file is a larger one: <a href="../example-site/site.json">example-site/site.json</a>.</p>
+
+      <nav class="pager" data-pager></nav>
+    </main>
+  </div>
+  <script src="docs.js"></script>
+</body>
+</html>

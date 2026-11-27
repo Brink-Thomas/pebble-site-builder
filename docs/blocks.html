@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Block types – Pebble docs</title>
+  <meta name="description" content="Every Pebble block type: its data fields, defaults, JSON example and the HTML it publishes.">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>Pebble <small>Docs</small></a>
+    <span class="top__spacer"></span>
+    <button type="button" class="nav-toggle">Menu</button>
+    <a class="top__link" href="playground.html">Playground</a>
+    <a class="top__link" href="https://github.com/Brink-Thomas/pebble-site-builder">GitHub</a>
+    <a class="top__link top__cta" href="../">Open Pebble</a>
+  </header>
+  <div class="layout">
+    <nav class="sidenav" data-nav aria-label="Documentation"><noscript><a href="index.html">Documentation home</a></noscript></nav>
+    <main class="content">
+      <p class="eyebrow">Reference</p>
+      <h1>Block types</h1>
+      <p class="lead">Blocks are the content of a column. Each has a <code>type</code>, a <code>colSpan</code> (1–12, its width in the column’s grid) and a <code>data</code> object. Leave a field out to use its default.</p>
+
+      <div class="table-wrap"><table>
+        <tr><th>Type</th><th>In the editor</th><th>Use for</th><th>Where</th></tr>
+        <tr><td><a href="#text"><code>text</code></a></td><td>Text</td><td>Headings, paragraphs, lists, quotes</td><td>anywhere</td></tr>
+        <tr><td><a href="#image"><code>image</code></a></td><td>Photo</td><td>A photo with an optional caption and link</td><td>anywhere</td></tr>
+        <tr><td><a href="#card"><code>card</code></a></td><td>Card</td><td>Photo + title + text + link, in a box</td><td>anywhere</td></tr>
+        <tr><td><a href="#button"><code>button</code></a></td><td>Button</td><td>A link that looks like a button</td><td>anywhere</td></tr>
+        <tr><td><a href="#blog-feed"><code>blog-feed</code></a></td><td>Blog posts</td><td>The latest posts, as cards</td><td>pages and posts</td></tr>
+        <tr><td><a href="#embed"><code>embed</code></a></td><td>Embed code</td><td>Maps, videos, forms (raw HTML)</td><td>anywhere</td></tr>
+        <tr><td><a href="#site-title"><code>site-title</code></a></td><td>Website name &amp; logo</td><td>The name/logo, linked to the homepage</td><td>header, footer</td></tr>
+        <tr><td><a href="#menu"><code>menu</code></a></td><td>Site menu</td><td>Links to the pages in the menu</td><td>header, footer</td></tr>
+      </table></div>
+      <p>Every block is published as an element with the classes <code>block block-&lt;type&gt;</code>, plus <code>style="grid-column:span N"</code> when <code>colSpan</code> is less than 12.</p>
+
+      <h2 id="text">text</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>html</code></td><td><code>""</code></td><td>Rich text, cleaned with the <a href="#rich-text">allow-list</a>.</td></tr>
+      </table></div>
+<pre><code>{ "type": "text", "colSpan": 12, "data": { "html": "&lt;h2&gt;Our bread&lt;/h2&gt;&lt;p&gt;Baked in a &lt;strong&gt;wood oven&lt;/strong&gt;.&lt;/p&gt;" } }</code></pre>
+<pre><code>&lt;section class="block block-text"&gt;
+  &lt;div class="block-text__content rich-text"&gt;&lt;h2&gt;Our bread&lt;/h2&gt;&lt;p&gt;Baked in a &lt;strong&gt;wood oven&lt;/strong&gt;.&lt;/p&gt;&lt;/div&gt;
+&lt;/section&gt;</code></pre>
+
+      <h3 id="rich-text">Rich text: what’s allowed</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Allowed</th><th>Notes</th></tr>
+        <tr><td><code>&lt;h1&gt;</code> <code>&lt;h2&gt;</code> <code>&lt;h3&gt;</code> <code>&lt;p&gt;</code></td><td>The text styles Main Heading, Heading, Subheading, Paragraph. <code>&lt;h4&gt;</code> becomes <code>&lt;h3&gt;</code>; <code>&lt;div&gt;</code> becomes <code>&lt;p&gt;</code>.</td></tr>
+        <tr><td><code>&lt;p class="text-small"&gt;</code></td><td>The Small text style.</td></tr>
+        <tr><td><code>&lt;strong&gt;</code> <code>&lt;em&gt;</code> <code>&lt;u&gt;</code> <code>&lt;br&gt;</code></td><td><code>&lt;b&gt;</code> → <code>&lt;strong&gt;</code>, <code>&lt;i&gt;</code> → <code>&lt;em&gt;</code>.</td></tr>
+        <tr><td><code>&lt;ul&gt;</code> <code>&lt;ol&gt;</code> <code>&lt;li&gt;</code> <code>&lt;blockquote&gt;</code></td><td>Lists and quotes.</td></tr>
+        <tr><td><code>&lt;a href="…"&gt;</code></td><td>Only a safe <code>href</code> (page file, <code>https://</code>, <code>mailto:</code>, <code>tel:</code>, <code>#</code>). External links get <code>rel="noopener"</code>.</td></tr>
+        <tr><td><code>class="align-center|align-right|align-justify"</code></td><td>On <code>p</code>, <code>h1</code>–<code>h3</code>, <code>li</code>, <code>blockquote</code>.</td></tr>
+        <tr><td><code>&lt;mark class="hl-yellow|hl-green|hl-blue|hl-pink|hl-orange"&gt;</code></td><td>Highlighted words.</td></tr>
+      </table></div>
+      <p>Everything else is removed, but its text is kept: <code>&lt;span&gt;</code>, <code>style</code>, <code>id</code>, other classes, <code>&lt;img&gt;</code> (use an image block), <code>&lt;script&gt;</code> and <code>&lt;iframe&gt;</code> (removed with their content; use an embed block).</p>
+
+      <h2 id="image">image</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>src</code></td><td><code>""</code></td><td>Image path (<code>assets/images/x.jpg</code>) or <code>https://…</code>. Empty: nothing is shown on the website (the editor shows “Add a photo”).</td></tr>
+        <tr><td><code>alt</code></td><td><code>""</code></td><td>Description for screen readers and search engines (max 300). If empty, the caption is used, else “Photo”.</td></tr>
+        <tr><td><code>caption</code></td><td><code>""</code></td><td>Shown under the photo (max 200).</td></tr>
+        <tr><td><code>href</code></td><td><code>""</code></td><td>Makes the photo a link.</td></tr>
+        <tr><td><code>radius</code></td><td><code>""</code></td><td><code>""</code> = the website’s roundness, or 0–40 px for this photo.</td></tr>
+        <tr><td><code>ratio</code></td><td><code>"auto"</code></td><td><code>auto</code> (the photo’s own shape), <code>16/9</code>, <code>4/3</code>, <code>1/1</code>, <code>3/4</code>. A fixed shape crops the photo to fill it.</td></tr>
+      </table></div>
+<pre><code>{ "type": "image", "colSpan": 6, "data": { "src": "assets/images/shop.jpg", "alt": "Our shop front", "caption": "Maple Street, since 1998", "ratio": "4/3" } }</code></pre>
+<pre><code>&lt;figure class="block block-image block-image--cropped" style="grid-column:span 6;--ratio:4/3"&gt;
+  &lt;div class="block-image__media"&gt;&lt;img src="assets/images/shop.jpg" alt="Our shop front" loading="lazy"&gt;&lt;/div&gt;&lt;figcaption class="block-image__caption"&gt;Maple Street, since 1998&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+
+      <h2 id="card">card</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>src</code></td><td><code>""</code></td><td>Photo at the top (16:10, cropped). Optional.</td></tr>
+        <tr><td><code>title</code></td><td><code>""</code></td><td>Max 140.</td></tr>
+        <tr><td><code>html</code></td><td><code>""</code></td><td>Rich text.</td></tr>
+        <tr><td><code>href</code></td><td><code>""</code></td><td>Adds a link at the bottom of the card.</td></tr>
+        <tr><td><code>linkLabel</code></td><td><code>"Read more"</code></td><td>The link’s text (max 60).</td></tr>
+        <tr><td><code>bg</code>, <code>textColor</code></td><td><code>""</code></td><td><code>#rrggbb</code>. Default: white card, normal text.</td></tr>
+        <tr><td><code>border</code></td><td><code>"accent"</code></td><td><code>accent</code> (a line in the second colour on top), <code>outline</code>, <code>shadow</code>, <code>none</code>.</td></tr>
+      </table></div>
+<pre><code>{ "type": "card", "colSpan": 4, "data": { "title": "Sourdough", "html": "&lt;p&gt;48-hour country loaf.&lt;/p&gt;", "href": "bread.html", "linkLabel": "See all bread" } }</code></pre>
+<pre><code>&lt;article class="block block-card" style="grid-column:span 4"&gt;
+  &lt;div class="block-card__body"&gt;&lt;h3 class="block-card__title"&gt;Sourdough&lt;/h3&gt;&lt;div class="block-card__text rich-text"&gt;&lt;p&gt;48-hour country loaf.&lt;/p&gt;&lt;/div&gt;&lt;a class="block-card__link" href="bread.html"&gt;See all bread&lt;/a&gt;&lt;/div&gt;
+&lt;/article&gt;</code></pre>
+
+      <h2 id="button">button</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>label</code></td><td><code>"Click here"</code></td><td>Max 80.</td></tr>
+        <tr><td><code>href</code></td><td><code>""</code></td><td>Where it goes. Empty publishes <code>#</code>.</td></tr>
+        <tr><td><code>style</code></td><td><code>"primary"</code></td><td><code>primary</code> (main colour), <code>accent</code> (second colour), <code>secondary</code> (outline).</td></tr>
+        <tr><td><code>align</code></td><td><code>"left"</code></td><td><code>left</code>, <code>center</code>, <code>right</code> within the block’s width.</td></tr>
+      </table></div>
+<pre><code>{ "type": "button", "colSpan": 12, "data": { "label": "Visit us", "href": "contact.html", "style": "primary", "align": "center" } }</code></pre>
+<pre><code>&lt;div class="block block-button block-button--center"&gt;
+  &lt;a class="block-button__link block-button__link--primary" href="contact.html"&gt;Visit us&lt;/a&gt;
+&lt;/div&gt;</code></pre>
+
+      <h2 id="blog-feed">blog-feed</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>limit</code></td><td><code>6</code></td><td><code>3</code>, <code>6</code>, <code>12</code> or <code>0</code> (all posts).</td></tr>
+      </table></div>
+      <p>Lists the posts newest first, each as a card with its cover photo, date, title and excerpt. It updates on every save, so a new post appears on every page with a feed. Without posts it shows “No blog posts yet.”</p>
+<pre><code>{ "type": "blog-feed", "colSpan": 12, "data": { "limit": 0 } }</code></pre>
+<pre><code>&lt;section class="block block-blog-feed"&gt;
+  &lt;div class="blog-feed"&gt;
+    &lt;a class="blog-card" href="blog/first-frost.html"&gt;&lt;div class="blog-card__body"&gt;&lt;time class="blog-card__date" datetime="2026-11-20"&gt;20 November 2026&lt;/time&gt;&lt;h3 class="blog-card__title"&gt;The first frost&lt;/h3&gt;&lt;p class="blog-card__excerpt"&gt;It came early…&lt;/p&gt;&lt;/div&gt;&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+
+      <h2 id="embed">embed</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>code</code></td><td><code>""</code></td><td>Raw HTML, max 20 000 characters, published exactly as written.</td></tr>
+      </table></div>
+      <p>The escape hatch for anything Pebble doesn’t have: a map, a video, a booking or contact form, a widget. The code is <strong>not</strong> cleaned. It never runs inside the editor (it shows a placeholder) or in the preview; it runs on the published website. Only paste code you trust.</p>
+<pre><code>{ "type": "embed", "colSpan": 12, "data": { "code": "&lt;iframe src=\"https://www.youtube-nocookie.com/embed/VIDEO_ID\" width=\"100%\" height=\"400\" title=\"Video\" allowfullscreen&gt;&lt;/iframe&gt;" } }</code></pre>
+<pre><code>&lt;div class="block block-embed"&gt;
+  &lt;iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" width="100%" height="400" title="Video" allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;</code></pre>
+
+      <h2 id="site-title">site-title</h2>
+      <p>No fields: it shows <code>settings.siteName</code> and, if set, <code>settings.branding.logo</code>, linked to the homepage. Header and footer only.</p>
+<pre><code>{ "type": "site-title", "colSpan": 12, "data": {} }</code></pre>
+<pre><code>&lt;div class="block block-site-title"&gt;
+  &lt;a class="site-title" href="index.html"&gt;&lt;img class="site-title__logo" src="assets/images/logo.png" alt="" style="height:44px"&gt;&lt;span class="site-title__name"&gt;Maple Street Bakery&lt;/span&gt;&lt;/a&gt;
+&lt;/div&gt;</code></pre>
+
+      <h2 id="menu">menu</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>align</code></td><td><code>"right"</code></td><td><code>left</code>, <code>center</code>, <code>right</code>.</td></tr>
+      </table></div>
+      <p>Links to every page with <code>showInNavbar: true</code>, in the order of <code>pages</code>; the current page gets <code>aria-current="page"</code>. On phones (≤ 720 px) the list folds behind a menu button that works without JavaScript (a hidden checkbox and its label). In the footer it stays a plain row of links. Header and footer only.</p>
+<pre><code>{ "type": "menu", "colSpan": 12, "data": { "align": "right" } }</code></pre>
+<pre><code>&lt;nav class="block block-menu block-menu--right" aria-label="Site menu"&gt;
+  &lt;input class="site-menu__toggle" type="checkbox" id="site-menu-1" aria-label="Open the menu"&gt;&lt;label class="site-menu__burger" for="site-menu-1" aria-hidden="true"&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/label&gt;&lt;ul class="site-menu"&gt;&lt;li&gt;&lt;a href="index.html" aria-current="page"&gt;Home&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="contact.html"&gt;Visit us&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+
+      <nav class="pager" data-pager></nav>
+    </main>
+  </div>
+  <script src="docs.js"></script>
+</body>
+</html>

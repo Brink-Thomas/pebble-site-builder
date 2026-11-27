@@ -53,6 +53,7 @@ export function TopBar() {
         <${IconButton} icon="ellipsis" label="More options" cls="tbtn tbtn--icon" onClick=${() => setMenu(!menu)} />
         ${menu ? html`<div class="more-menu">
           <a class="more-menu__item" href=${dashboardUrl()}><${Icon} name="layout-grid" /><span>Your websites</span></a>
+          <a class="more-menu__item" href="../docs/" target="_blank" rel="noopener"><${Icon} name="book-open" /><span>Help &amp; documentation</span></a>
           <button type="button" class="more-menu__item" onClick=${() => { setMenu(false); downloadPage(); }}><${Icon} name="download" /><span>Download this page</span></button>
           ${demo ? html`<button type="button" class="more-menu__item more-menu__item--danger" onClick=${() => { setMenu(false); if (window.confirm('Reset the demo? This throws away everything you changed in this demo.')) resetDemo(); }}><${Icon} name="rotate-ccw" /><span>Reset the demo website</span></button>` : null}
           <p class="more-menu__repo">Website files: <code>${store.service ? store.service.fullName + (demo ? ' (practice)' : '') : '…'}</code></p>

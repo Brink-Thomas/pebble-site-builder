@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Starter files – Pebble docs</title>
+  <meta name="description" content="Ready-to-use Pebble site.json files: a minimal site, a blog and a small business.">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>Pebble <small>Docs</small></a>
+    <span class="top__spacer"></span>
+    <button type="button" class="nav-toggle">Menu</button>
+    <a class="top__link" href="playground.html">Playground</a>
+    <a class="top__link" href="https://github.com/Brink-Thomas/pebble-site-builder">GitHub</a>
+    <a class="top__link top__cta" href="../">Open Pebble</a>
+  </header>
+  <div class="layout">
+    <nav class="sidenav" data-nav aria-label="Documentation"><noscript><a href="index.html">Documentation home</a></noscript></nav>
+    <main class="content">
+      <p class="eyebrow">Start here</p>
+      <h1>Starter files</h1>
+      <p class="lead">Valid <code>site.json</code> files to start from. Download one, change the text and settings, check it in the playground, and follow <a href="quickstart.html">Create a site from scratch</a>.</p>
+
+      <div class="cards">
+        <div class="card"><span class="tag">1 page</span><strong>Minimal</strong><span>One homepage with a text block. Everything else uses Pebble’s defaults.</span>
+          <p style="margin:12px 0 0"><a href="examples/minimal.json" download="site.json">Download</a> · <a href="playground.html?starter=minimal">Preview</a></p></div>
+        <div class="card"><span class="tag">3 pages + 2 posts</span><strong>Blog</strong><span>A coloured introduction in two columns, latest posts, an About page with a card, a Blog page, two posts.</span>
+          <p style="margin:12px 0 0"><a href="examples/blog.json" download="site.json">Download</a> · <a href="playground.html?starter=blog">Preview</a></p></div>
+        <div class="card"><span class="tag">2 pages</span><strong>Small business</strong><span>A welcome band with a button, three cards side by side, and a contact page with a map.</span>
+          <p style="margin:12px 0 0"><a href="examples/business.json" download="site.json">Download</a> · <a href="playground.html?starter=business">Preview</a></p></div>
+        <div class="card"><span class="tag">4 pages + 2 posts</span><strong>My Garden Diary</strong><span>Pebble’s practice website, with photos and a full blog. Its photos are in <code>example-site/assets/images/</code> in the Pebble repository.</span>
+          <p style="margin:12px 0 0"><a href="../example-site/site.json" download="site.json">Download</a> · <a href="playground.html?starter=garden">Preview</a> · <a href="../example-site/">Live</a></p></div>
+      </div>
+
+      <h2 id="minimal">The minimal file, explained</h2>
+<pre><code>{
+  "generator": "Pebble",              <span class="c">← required: marks this as a Pebble website</span>
+  "version": 5,                       <span class="c">← the format version</span>
+  "settings": { "siteName": "My Website" },
+  "pages": [
+    {
+      "file": "index.html",           <span class="c">← the homepage (required)</span>
+      "title": "Home",                <span class="c">← menu label and browser-tab title</span>
+      "showInNavbar": true,           <span class="c">← listed in the menu</span>
+      "sections": [
+        { "columns": [                <span class="c">← one section, one column…</span>
+          { "width": 100, "blocks": [
+            { "type": "text", "colSpan": 12,   <span class="c">← …with one full-width text block</span>
+              "data": { "html": "&lt;h1&gt;Welcome&lt;/h1&gt;&lt;p&gt;This website was made with Pebble.&lt;/p&gt;" } }
+          ] }
+        ] }
+      ]
+    }
+  ]
+}</code></pre>
+      <p>Pebble fills in the rest: a header with the website name and a menu, a footer with a copyright line, the default colours (a terracotta main colour, a sage second colour), Georgia as the font, a roundness of 14 px and a spacing of 16 px. The first save also gives every page, section, column and block an <code>id</code>.</p>
+
+      <h2 id="customise">What to change first</h2>
+      <ul>
+        <li><code>settings.siteName</code>, and the colours in <code>settings.theme</code>.</li>
+        <li>The text in each <code>text</code> block’s <code>html</code>.</li>
+        <li>Page titles and file names. If you rename a file, update the links to it (<code>href</code> in buttons and cards, <code>blogPage</code>).</li>
+        <li>Photos: add them to <code>assets/images/</code> and set the <code>src</code> of image and card blocks.</li>
+      </ul>
+
+      <nav class="pager" data-pager></nav>
+    </main>
+  </div>
+  <script src="docs.js"></script>
+</body>
+</html>

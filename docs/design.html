@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design system &amp; custom CSS – Pebble docs</title>
+  <meta name="description" content="Pebble's CSS variables, fonts, text styles, theme.css and how to style a Pebble website so it follows Site Settings.">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>Pebble <small>Docs</small></a>
+    <span class="top__spacer"></span>
+    <button type="button" class="nav-toggle">Menu</button>
+    <a class="top__link" href="playground.html">Playground</a>
+    <a class="top__link" href="https://github.com/Brink-Thomas/pebble-site-builder">GitHub</a>
+    <a class="top__link top__cta" href="../">Open Pebble</a>
+  </header>
+  <div class="layout">
+    <nav class="sidenav" data-nav aria-label="Documentation"><noscript><a href="index.html">Documentation home</a></noscript></nav>
+    <main class="content">
+      <p class="eyebrow">Reference</p>
+      <h1>Design system &amp; custom CSS</h1>
+      <p class="lead">Site Settings (or <code>settings.theme</code> and <code>settings.typography</code> in <code>site.json</code>) become CSS variables at the top of <code>global.css</code>. Pebble’s base styles use only those variables, so one change restyles the whole website. Custom CSS should use them too.</p>
+
+      <h2 id="global-css">global.css</h2>
+<pre><code>@import url("https://fonts.googleapis.com/css2?family=…");   <span class="c">← only if a Google Font is used</span>
+/* Made by Pebble from your Site Settings. … */
+:root {
+  --primary-color: #b85c38;
+  --secondary-color: #6b8b4f;
+  --border-radius: 14px;
+  --font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --block-spacing: 16px;
+  --text-title-font: var(--font-family);
+  --text-title-size: 48px;
+  --text-title-line-height: 1.15;
+  --text-title-weight: 700;
+  …                                         <span class="c">the same four for heading, subheading, paragraph, small</span>
+}
+
+…Pebble's base stylesheet…</code></pre>
+      <div class="warn"><p>Pebble rewrites <code>global.css</code> on every save. Don’t edit it: put your CSS in <a href="#theme-css"><code>theme.css</code></a>.</p></div>
+
+      <h2 id="variables">The variables</h2>
+      <h3 id="from-settings">From Site Settings</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Variable</th><th>site.json</th><th>Site Settings</th><th>Default</th></tr>
+        <tr><td><code>--primary-color</code></td><td><code>theme.primaryColor</code></td><td>Main color (buttons, links, current menu item)</td><td><code>#b85c38</code></td></tr>
+        <tr><td><code>--secondary-color</code></td><td><code>theme.secondaryColor</code></td><td>Second color (dates, card edges, quotes)</td><td><code>#6b8b4f</code></td></tr>
+        <tr><td><code>--border-radius</code></td><td><code>theme.borderRadius</code></td><td>Roundness, 0–40 px</td><td><code>14px</code></td></tr>
+        <tr><td><code>--block-spacing</code></td><td><code>theme.blockSpacing</code></td><td>Spacing, 4–48 px</td><td><code>16px</code></td></tr>
+        <tr><td><code>--font-family</code></td><td><code>theme.fontFamily</code></td><td>Website font</td><td>Georgia stack</td></tr>
+        <tr><td><code>--text-{style}-font</code></td><td><code>typography.styles.{style}.font</code></td><td>Text styles → Font</td><td><code>var(--font-family)</code></td></tr>
+        <tr><td><code>--text-{style}-size</code></td><td><code>….size</code></td><td>Text styles → Size</td><td>48 / 36 / 24 / 18 / 14 px</td></tr>
+        <tr><td><code>--text-{style}-line-height</code></td><td><code>….lineHeight</code></td><td>Text styles → Line spacing</td><td>1.15 / 1.2 / 1.3 / 1.65 / 1.5</td></tr>
+        <tr><td><code>--text-{style}-weight</code></td><td><code>….weight</code></td><td>Text styles → Boldness</td><td>700 / 600 / 600 / 400 / 400</td></tr>
+      </table></div>
+      <p><code>{style}</code> is <code>title</code> (h1), <code>heading</code> (h2), <code>subheading</code> (h3), <code>paragraph</code> (p) or <code>small</code> (p.text-small).</p>
+
+      <h3 id="fixed">Fixed (set in the base stylesheet)</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Variable</th><th>Value</th><th>Used for</th></tr>
+        <tr><td><code>--page-bg</code></td><td><code>#fbf8f3</code></td><td>The page background</td></tr>
+        <tr><td><code>--text-color</code></td><td><code>#2d2a26</code></td><td>Body text</td></tr>
+        <tr><td><code>--muted-color</code></td><td><code>#736c62</code></td><td>Captions, excerpts, the footer</td></tr>
+        <tr><td><code>--soft-color</code></td><td><code>#efe7db</code></td><td>Photo placeholders, menu hover</td></tr>
+        <tr><td><code>--line-color</code></td><td><code>#e5ddd1</code></td><td>Header/footer borders, outlines</td></tr>
+        <tr><td><code>--page-width</code></td><td><code>1100px</code></td><td>The content width</td></tr>
+      </table></div>
+      <p>Override these in <code>theme.css</code> to change them site-wide, e.g. a dark website: <code>:root { --page-bg: #1c1b19; --text-color: #f3efe8; --muted-color: #b8b0a3; }</code>.</p>
+
+      <h3 id="inline">Set per element by the compiler</h3>
+      <p><code>--section-bg</code> (section colour), <code>--columns</code> (column widths, e.g. <code>70fr 30fr</code>), <code>--column-bg</code>, <code>--block-radius</code> (a photo’s own roundness), <code>--ratio</code> (a photo’s shape), <code>--card-bg</code>, <code>--card-text</code>.</p>
+
+      <h2 id="fonts">Fonts</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Key</th><th>Font</th><th>Source</th></tr>
+        <tr><td><code>classic</code></td><td>Georgia</td><td>system (default)</td></tr>
+        <tr><td><code>modern</code></td><td>System Sans (the device’s own sans-serif)</td><td>system</td></tr>
+        <tr><td><code>playfair</code></td><td>Playfair Display</td><td>Google Fonts</td></tr>
+        <tr><td><code>merriweather</code></td><td>Merriweather</td><td>Google Fonts</td></tr>
+        <tr><td><code>lora</code></td><td>Lora</td><td>Google Fonts</td></tr>
+        <tr><td><code>roboto</code></td><td>Roboto</td><td>Google Fonts</td></tr>
+        <tr><td><code>opensans</code></td><td>Open Sans</td><td>Google Fonts</td></tr>
+        <tr><td><code>lato</code></td><td>Lato</td><td>Google Fonts</td></tr>
+        <tr><td><code>montserrat</code></td><td>Montserrat</td><td>Google Fonts</td></tr>
+        <tr><td><code>nunito</code></td><td>Nunito</td><td>Google Fonts</td></tr>
+        <tr><td><code>elegant</code></td><td>Palatino</td><td>system</td></tr>
+        <tr><td><code>friendly</code></td><td>Trebuchet MS</td><td>system</td></tr>
+        <tr><td><code>rounded</code></td><td>System Rounded</td><td>system</td></tr>
+        <tr><td><code>typewriter</code></td><td>Courier New</td><td>system</td></tr>
+        <tr><td><code>custom</code></td><td>Any Google Font, from <code>typography.customFont</code></td><td>Google Fonts</td></tr>
+      </table></div>
+      <p>Use a key for the website font (<code>theme.fontFamily</code>) and, optionally, a different one per text style (<code>typography.styles.title.font</code> …). Every Google Font in use is loaded by one <code>@import</code>. To use your own Google Font: <code>"customFont": { "name": "Dancing Script" }</code> and <code>"fontFamily": "custom"</code> (or <code>"font": "custom"</code> on a style).</p>
+
+      <h2 id="theme-css">theme.css: your own CSS</h2>
+      <p>Put CSS in <code>settings.customCss</code> (in Pebble: <em>Site Settings → Advanced</em>). Pebble publishes it as <code>theme.css</code> and links it after <code>global.css</code> on every page, so it wins over the base styles. If it’s empty, there is no <code>theme.css</code>.</p>
+<pre><code>"customCss": ".block-card { box-shadow: none; border: 1px solid var(--line-color); }\n.site-menu a { text-transform: uppercase; letter-spacing: .05em; }"</code></pre>
+      <p>Guidelines:</p>
+      <ul>
+        <li>Use the variables (<code>var(--primary-color)</code>, <code>var(--border-radius)</code>, <code>var(--block-spacing)</code>, the font variables) instead of fixed values, so the CSS keeps following Site Settings.</li>
+        <li>Target Pebble’s stable classes (<a href="output.html#classes">list</a>). Don’t rely on element order or ids.</li>
+        <li>Keep layout to Pebble: don’t change <code>display</code> or <code>grid-template-columns</code> on <code>.section-columns</code> / <code>.section-column</code>, or the editor and the website will differ.</li>
+        <li>Remember phones: test at 390 px wide (the playground and Pebble’s Preview have a phone size).</li>
+        <li>Max 200 000 characters. <code>@import</code> of other stylesheets works but slows the website down.</li>
+      </ul>
+
+      <h3 id="examples">Examples</h3>
+<pre><code>/* Buttons with square corners, whatever the roundness setting */
+.block-button__link { border-radius: 0; }
+
+/* Cards: a coloured top edge in the main colour instead of the second */
+.block-card { border-top-color: var(--primary-color); }
+
+/* A sticky header */
+.site-header { position: sticky; top: 0; z-index: 50; background: var(--page-bg); }
+
+/* Headings in the main colour */
+.rich-text h1, .rich-text h2 { color: var(--primary-color); }
+
+/* Light-text sections: buttons outlined in white */
+.page-section--light .block-button__link--primary { background: transparent; border-color: #fff; }</code></pre>
+
+      <h2 id="branding">Logo, favicon and hero photo</h2>
+      <ul>
+        <li><strong>Logo</strong>: <code>settings.branding.logo</code> (an image path). Shown by the <code>site-title</code> block at <code>logoHeight</code> px, with the website name (<code>logoMode: "logo-name"</code>) or alone (<code>"logo"</code>). An SVG or a PNG with a transparent background works best.</li>
+        <li><strong>Favicon</strong>: <code>settings.branding.favicon</code>. A small square image (at least 64 × 64 px).</li>
+        <li><strong>Hero</strong>: <code>settings.hero</code> puts one big photo in the header of every page. With <code>position: "behind"</code> the header’s text turns white over a dark gradient.</li>
+      </ul>
+
+      <nav class="pager" data-pager></nav>
+    </main>
+  </div>
+  <script src="docs.js"></script>
+</body>
+</html>

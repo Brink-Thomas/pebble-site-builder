@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Published HTML &amp; custom pages – Pebble docs</title>
+  <meta name="description" content="What Pebble publishes: the page skeleton, every CSS class, which files Pebble writes and deletes, embed code, and how to add hand-made pages.">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>Pebble <small>Docs</small></a>
+    <span class="top__spacer"></span>
+    <button type="button" class="nav-toggle">Menu</button>
+    <a class="top__link" href="playground.html">Playground</a>
+    <a class="top__link" href="https://github.com/Brink-Thomas/pebble-site-builder">GitHub</a>
+    <a class="top__link top__cta" href="../">Open Pebble</a>
+  </header>
+  <div class="layout">
+    <nav class="sidenav" data-nav aria-label="Documentation"><noscript><a href="index.html">Documentation home</a></noscript></nav>
+    <main class="content">
+      <p class="eyebrow">Reference</p>
+      <h1>Published HTML &amp; custom pages</h1>
+      <p class="lead">What visitors (and search engines) get: plain, readable HTML with no JavaScript, no ids and no tracking. This page lists the markup and classes, which files Pebble owns, and the safe ways to add your own code.</p>
+
+      <h2 id="skeleton">Every page</h2>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;meta name="generator" content="Pebble"&gt;               <span class="c">← marks the page as Pebble's</span>
+  &lt;title&gt;About me – Maple Street Bakery&lt;/title&gt;           <span class="c">← page title – siteName</span>
+  &lt;meta name="description" content="…"&gt;                  <span class="c">← posts only: the excerpt</span>
+  &lt;link rel="icon" href="assets/images/favicon.png"&gt;     <span class="c">← if branding.favicon</span>
+  &lt;link rel="stylesheet" href="global.css"&gt;
+  &lt;link rel="stylesheet" href="theme.css"&gt;               <span class="c">← if customCss isn't empty</span>
+&lt;/head&gt;
+&lt;body class="is-page"&gt;                                   <span class="c">← is-post on blog posts</span>
+  &lt;!-- Made with Pebble. Pebble edits site.json and rewrites this file from it. --&gt;
+  &lt;header class="site-header"&gt; …header sections… &lt;/header&gt;
+
+  &lt;main class="site-main" id="main"&gt;
+    &lt;header class="post-header"&gt;                          <span class="c">← posts only</span>
+      &lt;p class="post-header__date"&gt;&lt;time datetime="2026-11-20"&gt;20 November 2026&lt;/time&gt;&lt;/p&gt;
+      &lt;h1 class="post-header__title"&gt;The first frost&lt;/h1&gt;
+      &lt;figure class="post-header__cover"&gt;&lt;img src="../assets/images/frost.jpg" alt=""&gt;&lt;/figure&gt;
+    &lt;/header&gt;
+    …page sections…
+  &lt;/main&gt;
+
+  &lt;footer class="site-footer"&gt; …footer sections… &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      <ul>
+        <li>Pages in <code>blog/</code> get <code>../</code> in front of every relative path (<code>../global.css</code>, <code>../index.html</code>, <code>../assets/…</code>).</li>
+        <li>The <strong>hero</strong> photo, when on: <code>position: "below"</code> adds <code>&lt;div class="site-hero site-hero--medium"&gt;&lt;img …&gt;&lt;/div&gt;</code> after the header’s sections; <code>"behind"</code> makes it <code>&lt;header class="site-header site-header--hero site-header--hero-medium"&gt;</code> with <code>&lt;div class="site-hero__bg"&gt;&lt;img …&gt;&lt;/div&gt;</code> first.</li>
+        <li>Sections and blocks: see <a href="layout.html#html">Layout → HTML</a> and <a href="blocks.html">Block types</a>.</li>
+      </ul>
+
+      <h2 id="classes">Classes you can rely on</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Part</th><th>Classes</th></tr>
+        <tr><td>Regions</td><td><code>.site-header</code> (<code>--hero</code>, <code>--hero-small|medium|large</code>), <code>.site-hero</code> (<code>--small|medium|large</code>), <code>.site-hero__bg</code>, <code>.site-main</code>, <code>.site-footer</code></td></tr>
+        <tr><td>Blog post top</td><td><code>.post-header</code>, <code>__date</code>, <code>__title</code>, <code>__cover</code>; <code>body.is-post</code> / <code>body.is-page</code></td></tr>
+        <tr><td>Sections</td><td><code>.page-section</code> (<code>--filled</code> with a colour or photo, <code>--light</code> for white text), <code>.page-section__bg</code>, <code>.page-section__overlay</code></td></tr>
+        <tr><td>Columns</td><td><code>.section-columns</code> (<code>--center</code>, <code>--bottom</code>), <code>.section-column</code> (<code>--filled</code>)</td></tr>
+        <tr><td>Every block</td><td><code>.block</code> + <code>.block-text</code>, <code>.block-image</code>, <code>.block-card</code>, <code>.block-button</code>, <code>.block-blog-feed</code>, <code>.block-embed</code>, <code>.block-site-title</code>, <code>.block-menu</code></td></tr>
+        <tr><td>Text</td><td><code>.rich-text</code> with <code>h1</code>–<code>h3</code>, <code>p</code>, <code>.text-small</code>, <code>.align-center|right|justify</code>, <code>mark.hl-*</code></td></tr>
+        <tr><td>Photo</td><td><code>.block-image--cropped</code>, <code>__media</code>, <code>__link</code>, <code>__caption</code></td></tr>
+        <tr><td>Card</td><td><code>.block-card--outline|shadow|none</code>, <code>__media</code>, <code>__body</code>, <code>__title</code>, <code>__text</code>, <code>__link</code></td></tr>
+        <tr><td>Button</td><td><code>.block-button--left|center|right</code>, <code>.block-button__link--primary|accent|secondary</code></td></tr>
+        <tr><td>Blog list</td><td><code>.blog-feed</code>, <code>.blog-card</code>, <code>__media</code>, <code>__body</code>, <code>__date</code>, <code>__title</code>, <code>__excerpt</code>, <code>.blog-feed__empty</code></td></tr>
+        <tr><td>Name &amp; menu</td><td><code>.site-title</code>, <code>__logo</code>, <code>__name</code>; <code>.block-menu--left|center|right</code>, <code>.site-menu</code>, <code>.site-menu__toggle</code>, <code>.site-menu__burger</code>, <code>a[aria-current="page"]</code></td></tr>
+      </table></div>
+
+      <h2 id="ownership">Which files Pebble owns</h2>
+      <div class="table-wrap"><table>
+        <tr><th>File</th><th>Pebble…</th></tr>
+        <tr><td><code>site.json</code></td><td>reads and writes it. The source of truth.</td></tr>
+        <tr><td><code>global.css</code>, every page and post in <code>site.json</code></td><td>rewrites them on every save. <strong>Hand edits are lost.</strong></td></tr>
+        <tr><td><code>theme.css</code></td><td>writes it from <code>settings.customCss</code>; deletes it when that is empty.</td></tr>
+        <tr><td>An <code>.html</code> file with <code>&lt;meta name="generator" content="Pebble"&gt;</code> that isn’t in <code>site.json</code></td><td>deletes it (it was a page that has since been deleted).</td></tr>
+        <tr><td><code>site-config.json</code>, <code>header.html</code>, <code>footer.html</code></td><td>deletes them: files of Pebble v2–v4, replaced by <code>site.json</code>.</td></tr>
+        <tr><td><code>assets/images/*</code></td><td>adds photos uploaded in the editor; never deletes.</td></tr>
+        <tr><td>Everything else (<code>CNAME</code>, <code>README.md</code>, <code>.nojekyll</code>, other folders, your own pages)</td><td>leaves alone.</td></tr>
+      </table></div>
+
+      <h2 id="custom-pages">Adding your own hand-made pages</h2>
+      <p>A page Pebble can’t express (a complex form, an app, a special landing page) can live in the same repository:</p>
+      <ul>
+        <li>Give it a name that isn’t a page in <code>site.json</code>, e.g. <code>pricing-calculator.html</code> or a folder like <code>tools/</code>.</li>
+        <li><strong>Don’t</strong> include <code>&lt;meta name="generator" content="Pebble"&gt;</code>, or Pebble will delete it on the next save.</li>
+        <li>Link <code>global.css</code> (and <code>theme.css</code>) to get the same colours and fonts, and reuse the classes above (<code>.page-section</code>, <code>.section-columns</code>, <code>.rich-text</code>, <code>.block-button__link</code> …) so it looks the same.</li>
+        <li>Link to it from Pebble with a button or text link to <code>pricing-calculator.html</code>. It won’t appear in the menu automatically: add a page link by hand, or put a <code>menu</code>-like link in the footer text.</li>
+      </ul>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Price calculator – Maple Street Bakery&lt;/title&gt;
+  &lt;link rel="stylesheet" href="global.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class="site-main"&gt;
+    &lt;section class="page-section"&gt;
+      &lt;div class="section-columns"&gt;
+        &lt;div class="section-column"&gt;
+          &lt;div class="block rich-text"&gt;&lt;h1&gt;Price calculator&lt;/h1&gt;&lt;/div&gt;
+          &lt;div class="block"&gt; …your form or app… &lt;/div&gt;
+          &lt;div class="block block-button"&gt;&lt;a class="block-button__link block-button__link--secondary" href="index.html"&gt;Back to the website&lt;/a&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+      <h2 id="embed">Embed code: the escape hatch inside Pebble</h2>
+      <p>For something small on a Pebble page (a map, a video, a newsletter form, a booking widget), use an <a href="blocks.html#embed"><code>embed</code></a> block instead of a separate page. Its <code>code</code> is published exactly as written, inside <code>&lt;div class="block block-embed"&gt;</code>, and is sized by the grid like any block. It runs only on the published website (never in the editor or its preview). It’s the one place where Pebble doesn’t clean HTML, so only paste code from a source you trust.</p>
+
+      <h2 id="seo">Search engines and sharing</h2>
+      <ul>
+        <li>Each page has a <code>&lt;title&gt;</code> (<em>page title – site name</em>); posts also have a meta description from the excerpt.</li>
+        <li>Use one <code>&lt;h1&gt;</code> per page (the Main Heading style) and describe photos with <code>alt</code>.</li>
+        <li>Pebble doesn’t write a <code>sitemap.xml</code> or <code>robots.txt</code>; you can add them to the repository yourself (Pebble leaves them alone).</li>
+      </ul>
+
+      <nav class="pager" data-pager></nav>
+    </main>
+  </div>
+  <script src="docs.js"></script>
+</body>
+</html>

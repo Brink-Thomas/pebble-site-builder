@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pebble documentation</title>
+  <meta name="description" content="How Pebble works and how to create a Pebble website from scratch: site.json, sections and the 12-column grid, the design system, and the published HTML.">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>Pebble <small>Docs</small></a>
+    <span class="top__spacer"></span>
+    <button type="button" class="nav-toggle">Menu</button>
+    <a class="top__link" href="playground.html">Playground</a>
+    <a class="top__link" href="https://github.com/Brink-Thomas/pebble-site-builder">GitHub</a>
+    <a class="top__link top__cta" href="../">Open Pebble</a>
+  </header>
+  <div class="layout">
+    <nav class="sidenav" data-nav aria-label="Documentation"><noscript><a href="quickstart.html">Create a site from scratch</a></noscript></nav>
+    <main class="content">
+      <p class="eyebrow">Documentation</p>
+      <h1>Pebble</h1>
+      <p class="lead">Pebble is a drag-and-drop website builder for people who have never made a website. Each website is plain HTML, hosted for free on GitHub Pages, with no database and no server. These docs explain how it works and everything you need to create a Pebble website from scratch.</p>
+
+      <div class="cards">
+        <a class="card" href="quickstart.html"><span class="tag">Start here</span><strong>Create a site from scratch</strong><span>A GitHub repository, a <code>site.json</code>, GitHub Pages, and one Publish.</span></a>
+        <a class="card" href="ai.html"><span class="tag">Fast</span><strong>Write a site with an AI</strong><span>A ready-made prompt and a checklist.</span></a>
+        <a class="card" href="playground.html"><span class="tag">Tool</span><strong>Playground</strong><span>Check a <code>site.json</code>, preview it and download the files.</span></a>
+        <a class="card" href="starters.html"><span class="tag">Download</span><strong>Starter files</strong><span>A minimal site, a blog and a small business.</span></a>
+      </div>
+
+      <h2 id="how-it-works">How Pebble works</h2>
+      <p>A Pebble website is a GitHub repository. Pebble (the editor at <a href="../">pebble.thomasbrink.be</a>) reads and writes that repository through the GitHub API, in the user’s browser. There is no Pebble server holding anyone’s data.</p>
+      <ol class="steps">
+        <li><strong>The data: <code>site.json</code></strong>The whole website is one JSON file: pages, blog posts, header, footer, sections, columns, blocks and design settings. It is the <em>source of truth</em>.</li>
+        <li><strong>The editor works on the data</strong>Pebble loads <code>site.json</code> into memory and draws the editor from it. Every change she makes (typing, dragging, resizing) changes the JSON. Nothing is read back from HTML.</li>
+        <li><strong>The compiler writes the website</strong>On save, a compiler turns the JSON into plain HTML pages and one <code>global.css</code>: no JavaScript, no tracking, no ids. The same JSON always produces exactly the same files.</li>
+        <li><strong>GitHub stores and serves it</strong><em>Save draft</em> commits the files that changed to a <code>dev</code> branch. <em>Publish</em> merges <code>dev</code> into the live branch, and GitHub Pages puts it online.</li>
+      </ol>
+
+      <h2 id="what-you-need">What you need to make a website</h2>
+      <ul>
+        <li>A free <a href="https://github.com/signup">GitHub account</a>.</li>
+        <li>A repository with a valid <code>site.json</code> in its root (and any photos it uses).</li>
+        <li>GitHub Pages switched on for that repository: <em>Deploy from a branch</em>, folder <code>/ (root)</code>.</li>
+      </ul>
+      <p>That’s all. Open <a href="../">Pebble</a>, connect GitHub, pick the website and press <strong>Publish</strong> once: Pebble compiles every page. From then on the website is edited in Pebble. The <a href="quickstart.html">step-by-step guide</a> walks through it, including the shortcut of letting Pebble create the repository for you.</p>
+
+      <h2 id="files">The files in a website</h2>
+<pre><code>/                      the root of the published branch
+├── site.json          the website as JSON (the source of truth)
+├── global.css         generated: design settings + Pebble's base styles
+├── theme.css          optional extra CSS (Site Settings → Advanced)
+├── index.html         generated pages
+├── about.html
+├── blog/
+│   └── first-post.html  generated blog posts
+└── assets/
+    └── images/        photos</code></pre>
+      <p>You write <code>site.json</code> (and add photos). Pebble writes everything else. Hand edits to generated files are overwritten on the next save: see <a href="output.html">Published HTML &amp; custom pages</a> for the ways to customise safely.</p>
+
+      <h2 id="concepts">Key ideas in one minute</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Idea</th><th>What it means</th><th>Read more</th></tr>
+        <tr><td>Doc</td><td>A page, a blog post, the header or the footer. Each is a list of sections.</td><td><a href="site-json.html">site.json</a></td></tr>
+        <tr><td>Section</td><td>A full-width band of the page with its own background. Sections stack top to bottom.</td><td><a href="layout.html">Layout</a></td></tr>
+        <tr><td>Column</td><td>A section has 1–4 columns side by side, with widths in % that add up to 100.</td><td><a href="layout.html#columns">Columns</a></td></tr>
+        <tr><td>Block</td><td>Content: text, photo, card, button, blog posts, embed code, website name, menu.</td><td><a href="blocks.html">Block types</a></td></tr>
+        <tr><td><code>colSpan</code></td><td>Each column is a 12-column grid; a block covers 1–12 of them (12 = full width).</td><td><a href="layout.html#grid">The grid</a></td></tr>
+        <tr><td>Design system</td><td>Colours, fonts, roundness and spacing from Site Settings become CSS variables.</td><td><a href="design.html">Design system</a></td></tr>
+      </table></div>
+
+      <div class="note">
+        <p><strong>Running your own copy of Pebble</strong> (the editor itself, with your own GitHub OAuth App and token worker) is described in the <a href="https://github.com/Brink-Thomas/pebble-site-builder#readme">README on GitHub</a>. These docs are about making websites.</p>
+      </div>
+
+      <nav class="pager" data-pager></nav>
+    </main>
+  </div>
+  <script src="docs.js"></script>
+</body>
+</html>

@@ -55,7 +55,13 @@ const prettyName = (repo) => repo.replace(/\.github\.io$/i, '').replace(/[-_.]+/
 function siteFromRemote() {
   const json = store.remote.get('site.json');
   if (json) {
-    try { return { site: S.normalizeSite(JSON.parse(json.content)), upgraded: false }; } catch (err) { console.warn('Pebble: site.json unreadable', err); }
+    try {
+      return { site: S.normalizeSite(JSON.parse(json.content)), upgraded: false };
+    } catch (err) {
+      // Never start over on top of a broken file: Publish would replace it.
+      console.warn('Pebble: site.json unreadable', err);
+      return { broken: String(err.message || err) };
+    }
   }
   const texts = Object.fromEntries(Array.from(store.remote, ([p, f]) => [p, f.content]));
   const imported = S.importLegacy(texts);
@@ -93,7 +99,11 @@ export async function boot() {
       return;
     }
 
-    const { site, upgraded } = siteFromRemote();
+    const { site, upgraded, broken } = siteFromRemote();
+    if (broken) {
+      setUi({ blocked: 'This website’s site.json has a mistake in it, so Pebble can’t open it safely. A website helper can check the file at pebble.thomasbrink.be/docs/playground.html.' });
+      return;
+    }
     const local = loadLocal();
     store.site = local ? S.normalizeSite(local) : site;
     resetHistory();

@@ -67,6 +67,9 @@ a { color: inherit; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; text-decoration: none; }
 .brand__mark, .login__mark { width: 22px; height: 22px; background: var(--ink); position: relative; flex: none; }
 .brand__mark::after, .login__mark::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 7px; height: 7px; background: #fff; }
+.top__docs { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 6px 10px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14.5px; }
+.top__docs:hover { background: var(--hover); }
+.top__docs + .account { margin-left: 12px; }
 .account { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .account__avatar { border-radius: 50%; border: 1px solid var(--line); }
 .account__name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
