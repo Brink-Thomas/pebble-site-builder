@@ -24,7 +24,7 @@
       <p class="lead">Site Settings (or <code>settings.theme</code> and <code>settings.typography</code> in <code>site.json</code>) become CSS variables at the top of <code>global.css</code>. Pebble’s base styles use only those variables, so one change restyles the whole website. Custom CSS should use them too.</p>
 
       <h2 id="global-css">global.css</h2>
-<pre><code>@import url("https://fonts.googleapis.com/css2?family=…");   <span class="c">← only if a Google Font is used</span>
+<pre><code>@import url("https://fonts.googleapis.com/css2?family=…&amp;family=…");   <span class="c">← only if Google Fonts are used; one line for all</span>
 /* Made by Pebble from your Site Settings. … */
 :root {
   --primary-color: #b85c38;
@@ -32,6 +32,7 @@
   --border-radius: 14px;
   --font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
   --block-spacing: 16px;
+  --page-width: 1100px;
   --text-title-font: var(--font-family);
   --text-title-size: 48px;
   --text-title-line-height: 1.15;
@@ -51,6 +52,7 @@
         <tr><td><code>--border-radius</code></td><td><code>theme.borderRadius</code></td><td>Roundness, 0–40 px</td><td><code>14px</code></td></tr>
         <tr><td><code>--block-spacing</code></td><td><code>theme.blockSpacing</code></td><td>Spacing, 4–48 px</td><td><code>16px</code></td></tr>
         <tr><td><code>--font-family</code></td><td><code>theme.fontFamily</code></td><td>Website font</td><td>Georgia stack</td></tr>
+        <tr><td><code>--page-width</code></td><td><code>theme.pageWidth</code></td><td>Page width, 720–1600 px</td><td><code>1100px</code></td></tr>
         <tr><td><code>--text-{style}-font</code></td><td><code>typography.styles.{style}.font</code></td><td>Text styles → Font</td><td><code>var(--font-family)</code></td></tr>
         <tr><td><code>--text-{style}-size</code></td><td><code>….size</code></td><td>Text styles → Size</td><td>48 / 36 / 24 / 18 / 14 px</td></tr>
         <tr><td><code>--text-{style}-line-height</code></td><td><code>….lineHeight</code></td><td>Text styles → Line spacing</td><td>1.15 / 1.2 / 1.3 / 1.65 / 1.5</td></tr>
@@ -66,12 +68,23 @@
         <tr><td><code>--muted-color</code></td><td><code>#736c62</code></td><td>Captions, excerpts, the footer</td></tr>
         <tr><td><code>--soft-color</code></td><td><code>#efe7db</code></td><td>Photo placeholders, menu hover</td></tr>
         <tr><td><code>--line-color</code></td><td><code>#e5ddd1</code></td><td>Header/footer borders, outlines</td></tr>
-        <tr><td><code>--page-width</code></td><td><code>1100px</code></td><td>The content width</td></tr>
+        <tr><td><code>--link-arrow</code></td><td><code>" →"</code></td><td>After “Read more” links (cards, blog lists). E.g. <code>" »"</code>, or <code>""</code> for none.</td></tr>
+        <tr><td><code>--breadcrumb-separator</code></td><td><code>"»"</code></td><td>Between breadcrumb items.</td></tr>
       </table></div>
       <p>Override these in <code>theme.css</code> to change them site-wide, e.g. a dark website: <code>:root { --page-bg: #1c1b19; --text-color: #f3efe8; --muted-color: #b8b0a3; }</code>.</p>
 
       <h3 id="inline">Set per element by the compiler</h3>
-      <p><code>--section-bg</code> (section colour), <code>--columns</code> (column widths, e.g. <code>70fr 30fr</code>), <code>--column-bg</code>, <code>--block-radius</code> (a photo’s own roundness), <code>--ratio</code> (a photo’s shape), <code>--card-bg</code>, <code>--card-text</code>.</p>
+      <p><code>--section-bg</code> (section colour), <code>--columns</code> (column widths, e.g. <code>70fr 30fr</code>), <code>--column-bg</code>, <code>--block-radius</code> (a photo’s own roundness), <code>--ratio</code> (a photo’s shape), <code>--card-bg</code>, <code>--card-text</code>, <code>--card-ratio</code> (a card’s photo shape), <code>--feed-ratio</code> (photo shape in a blog list), <code>--image-max-width</code> (a photo’s largest width), <code>--section-min-height</code>, <code>--section-bg-position</code>.</p>
+
+      <h2 id="text-colors">Text colours</h2>
+      <p>In rich text, words can be coloured with the theme’s colours (toolbar: <em>Text color</em>). They follow Site Settings, so changing the main colour recolours them too.</p>
+      <div class="table-wrap"><table>
+        <tr><th>Markup</th><th>Colour</th></tr>
+        <tr><td><code>&lt;span class="text-primary"&gt;</code></td><td><code>var(--primary-color)</code></td></tr>
+        <tr><td><code>&lt;span class="text-secondary"&gt;</code></td><td><code>var(--secondary-color)</code></td></tr>
+        <tr><td><code>&lt;span class="text-muted"&gt;</code></td><td><code>var(--muted-color)</code></td></tr>
+      </table></div>
+      <p>Free colours (<code>style="color:…"</code>) are removed on purpose; add your own class in <code>theme.css</code> if you need more, e.g. a section <code>className</code>.</p>
 
       <h2 id="fonts">Fonts</h2>
       <div class="table-wrap"><table>
@@ -90,9 +103,18 @@
         <tr><td><code>friendly</code></td><td>Trebuchet MS</td><td>system</td></tr>
         <tr><td><code>rounded</code></td><td>System Rounded</td><td>system</td></tr>
         <tr><td><code>typewriter</code></td><td>Courier New</td><td>system</td></tr>
-        <tr><td><code>custom</code></td><td>Any Google Font, from <code>typography.customFont</code></td><td>Google Fonts</td></tr>
+        <tr><td><code>custom</code>, <code>custom2</code>, <code>custom3</code></td><td>Your own Google Fonts: <code>typography.customFonts[0]</code>, <code>[1]</code>, <code>[2]</code></td><td>Google Fonts</td></tr>
       </table></div>
-      <p>Use a key for the website font (<code>theme.fontFamily</code>) and, optionally, a different one per text style (<code>typography.styles.title.font</code> …). Every Google Font in use is loaded by one <code>@import</code>. To use your own Google Font: <code>"customFont": { "name": "Dancing Script" }</code> and <code>"fontFamily": "custom"</code> (or <code>"font": "custom"</code> on a style).</p>
+      <p>Use a key for the website font (<code>theme.fontFamily</code>) and, optionally, a different one per text style (<code>typography.styles.title.font</code> …). Every Google Font in use is loaded by one <code>@import</code>. To use your own Google Fonts (up to three):</p>
+<pre><code>"theme": { "fontFamily": "custom" },
+"typography": {
+  "styles": { "title": { "font": "custom2" } },
+  "customFonts": [
+    { "name": "Raleway", "url": "https://fonts.googleapis.com/css2?family=Raleway:wght@400;700&amp;display=swap" },
+    { "name": "Lobster" }
+  ]
+}</code></pre>
+      <p>A link from fonts.google.com keeps the weights you picked there (<code>wght@400;700</code>); pick every weight your text styles use. With only a name, Google’s default weight is loaded, which is right for fonts with one weight such as Lobster.</p>
 
       <h2 id="theme-css">theme.css: your own CSS</h2>
       <p>Put CSS in <code>settings.customCss</code> (in Pebble: <em>Site Settings → Advanced</em>). Pebble publishes it as <code>theme.css</code> and links it after <code>global.css</code> on every page, so it wins over the base styles. If it’s empty, there is no <code>theme.css</code>.</p>
@@ -100,7 +122,8 @@
       <p>Guidelines:</p>
       <ul>
         <li>Use the variables (<code>var(--primary-color)</code>, <code>var(--border-radius)</code>, <code>var(--block-spacing)</code>, the font variables) instead of fixed values, so the CSS keeps following Site Settings.</li>
-        <li>Target Pebble’s stable classes (<a href="output.html#classes">list</a>). Don’t rely on element order or ids.</li>
+        <li>Target Pebble’s stable classes (<a href="output.html#classes">list</a>). Don’t rely on element order or generated ids.</li>
+        <li>For one page or one part: every page’s <code>&lt;body&gt;</code> has <code>page-&lt;file&gt;</code> (<code>page-contact</code>) or <code>post-&lt;slug&gt;</code> and <code>category-&lt;slug&gt;</code>; sections and blocks can get your own <code>className</code>, and sections an <code>anchor</code> (id).</li>
         <li>Keep layout to Pebble: don’t change <code>display</code> or <code>grid-template-columns</code> on <code>.section-columns</code> / <code>.section-column</code>, or the editor and the website will differ.</li>
         <li>Remember phones: test at 390 px wide (the playground and Pebble’s Preview have a phone size).</li>
         <li>Max 200 000 characters. <code>@import</code> of other stylesheets works but slows the website down.</li>
@@ -120,7 +143,15 @@
 .rich-text h1, .rich-text h2 { color: var(--primary-color); }
 
 /* Light-text sections: buttons outlined in white */
-.page-section--light .block-button__link--primary { background: transparent; border-color: #fff; }</code></pre>
+.page-section--light .block-button__link--primary { background: transparent; border-color: #fff; }
+
+/* » instead of → after "Read more", and › in breadcrumbs */
+:root { --link-arrow: " »"; --breadcrumb-separator: "›"; }
+
+/* Only on the contact page; only in posts of one category; one section with className "banner" */
+.page-contact .site-main { background: var(--soft-color); }
+.category-poems .rich-text p { font-style: italic; }
+.banner .rich-text h1 { font-size: 64px; }</code></pre>
 
       <h2 id="branding">Logo, favicon and hero photo</h2>
       <ul>

@@ -126,8 +126,9 @@ export function computePending() {
   for (const [path, remote] of store.remote) {
     if (files[path]) continue;
     const pebbleHtml = /\.html$/.test(path) && C.isPebblePage(remote.content);
-    const oldCss = path === 'theme.css';
-    if (OBSOLETE.includes(path) || pebbleHtml || oldCss) out.push({ path, content: null, remote, remove: true });
+    // theme.css emptied, or search taken out (search-index.json, pebble.js): no longer needed.
+    const generated = ['theme.css', 'search-index.json', 'pebble.js'].includes(path);
+    if (OBSOLETE.includes(path) || pebbleHtml || generated) out.push({ path, content: null, remote, remove: true });
   }
   return out;
 }

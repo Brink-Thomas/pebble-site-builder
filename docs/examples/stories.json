@@ -1,0 +1,836 @@
+{
+  "generator": "Pebble",
+  "version": 6,
+  "settings": {
+    "siteName": "Het Pad naar Vrijheid",
+    "siteUrl": "https://www.example.org/",
+    "language": "nl",
+    "dateFormat": "long",
+    "labels": {
+      "readMore": "Lees verder"
+    },
+    "theme": {
+      "primaryColor": "#1f5f8b",
+      "secondaryColor": "#d97b29",
+      "fontFamily": "custom",
+      "borderRadius": 6,
+      "blockSpacing": 18,
+      "pageWidth": 960
+    },
+    "typography": {
+      "customFonts": [
+        {
+          "name": "Raleway",
+          "url": "https://fonts.googleapis.com/css2?family=Raleway:wght@400;700&display=swap"
+        },
+        {
+          "name": "Lobster"
+        }
+      ],
+      "styles": {
+        "title": {
+          "font": "custom2",
+          "size": 46,
+          "weight": 400
+        },
+        "heading": {
+          "font": "custom2",
+          "size": 32,
+          "weight": 400
+        }
+      }
+    },
+    "blog": {
+      "excerptMode": "first-paragraph",
+      "datePosition": "below",
+      "datePrefix": "Gepubliceerd op",
+      "showTime": true,
+      "showCover": false,
+      "breadcrumb": true,
+      "prevNext": true,
+      "prevNextScope": "all"
+    },
+    "categories": [
+      {
+        "slug": "op-de-vlucht",
+        "name": "Op de vlucht",
+        "page": "op-de-vlucht.html"
+      },
+      {
+        "slug": "onderweg",
+        "name": "Onderweg",
+        "page": "onderweg.html"
+      },
+      {
+        "slug": "in-de-vrijheid",
+        "name": "In de vrijheid",
+        "page": "in-de-vrijheid.html"
+      }
+    ],
+    "comments": {
+      "provider": "none"
+    },
+    "backToTop": true
+  },
+  "blogPage": "archief.html",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Home",
+      "showInNavbar": true,
+      "sections": [
+        {
+          "style": {
+            "bgColor": "#1f5f8b",
+            "tone": "light",
+            "valign": "center",
+            "minHeight": 372,
+            "anchor": "welkom",
+            "className": "home-banner"
+          },
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<h1 class=\"align-center\">Het Pad naar Vrijheid</h1><p class=\"align-center\"><span class=\"text-secondary\"><strong>OVER</strong></span>LEVEN IN EN NA DE VLUCHT – de 76<sup>ste</sup> dag</p>"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "style": {
+            "padding": "compact"
+          },
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<h2>Nieuwste verhalen</h2>"
+                  }
+                },
+                {
+                  "type": "blog-feed",
+                  "colSpan": 12,
+                  "data": {
+                    "layout": "list",
+                    "perPage": 3,
+                    "limit": 0,
+                    "showReadMore": true,
+                    "imageRatio": "3/2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "image",
+                  "colSpan": 12,
+                  "data": {
+                    "src": "https://www.example.org/foto.jpg",
+                    "alt": "Een weg",
+                    "maxWidth": 570,
+                    "align": "center",
+                    "lightbox": true
+                  }
+                },
+                {
+                  "type": "spacer",
+                  "colSpan": 12,
+                  "data": {
+                    "height": 60
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "verhalen.html",
+      "title": "Mijn verhalen",
+      "showInNavbar": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<h1>Mijn verhalen</h1>"
+                  }
+                },
+                {
+                  "type": "card",
+                  "colSpan": 4,
+                  "data": {
+                    "title": "Op de vlucht",
+                    "src": "https://www.example.org/vlucht.jpg",
+                    "href": "op-de-vlucht.html",
+                    "layout": "overlay",
+                    "ratio": "1/1",
+                    "linkWholeCard": true
+                  }
+                },
+                {
+                  "type": "card",
+                  "colSpan": 4,
+                  "data": {
+                    "title": "Onderweg",
+                    "src": "https://www.example.org/onderweg.jpg",
+                    "href": "onderweg.html",
+                    "layout": "overlay",
+                    "ratio": "1/1",
+                    "linkWholeCard": true
+                  }
+                },
+                {
+                  "type": "card",
+                  "colSpan": 4,
+                  "data": {
+                    "title": "In de vrijheid",
+                    "src": "https://www.example.org/vrijheid.jpg",
+                    "href": "in-de-vrijheid.html",
+                    "layout": "overlay",
+                    "ratio": "1/1",
+                    "linkWholeCard": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "op-de-vlucht.html",
+      "title": "Op de vlucht",
+      "showInNavbar": true,
+      "parent": "verhalen.html",
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "breadcrumb",
+                  "colSpan": 12,
+                  "data": {}
+                },
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<h1>Op de vlucht</h1>"
+                  }
+                },
+                {
+                  "type": "blog-feed",
+                  "colSpan": 12,
+                  "data": {
+                    "category": "op-de-vlucht",
+                    "layout": "tiles",
+                    "limit": 0,
+                    "imageRatio": "1/1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "onderweg.html",
+      "title": "Onderweg",
+      "showInNavbar": true,
+      "parent": "verhalen.html",
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "breadcrumb",
+                  "colSpan": 12,
+                  "data": {}
+                },
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<h1>Onderweg</h1>"
+                  }
+                },
+                {
+                  "type": "blog-feed",
+                  "colSpan": 12,
+                  "data": {
+                    "category": "onderweg",
+                    "layout": "tiles",
+                    "limit": 0,
+                    "imageRatio": "1/1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "in-de-vrijheid.html",
+      "title": "In de vrijheid",
+      "showInNavbar": true,
+      "parent": "verhalen.html",
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "breadcrumb",
+                  "colSpan": 12,
+                  "data": {}
+                },
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<h1>In de vrijheid</h1>"
+                  }
+                },
+                {
+                  "type": "blog-feed",
+                  "colSpan": 12,
+                  "data": {
+                    "category": "in-de-vrijheid",
+                    "layout": "tiles",
+                    "limit": 0,
+                    "imageRatio": "1/1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "archief.html",
+      "title": "Archief",
+      "showInNavbar": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<h1>Archief</h1>"
+                  }
+                },
+                {
+                  "type": "blog-feed",
+                  "colSpan": 12,
+                  "data": {
+                    "layout": "tiles",
+                    "groupBy": "month",
+                    "perPage": 20,
+                    "limit": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "contact.html",
+      "title": "Contact",
+      "showInNavbar": true,
+      "sections": [
+        {
+          "style": {
+            "bgImage": "https://www.example.org/banner.jpg",
+            "bgPosition": "top",
+            "minHeight": 195,
+            "overlayOpacity": 20
+          },
+          "columns": [
+            {
+              "width": 100,
+              "blocks": []
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<h1>Contact</h1>"
+                  }
+                },
+                {
+                  "type": "form",
+                  "colSpan": 8,
+                  "data": {
+                    "action": "https://formspree.io/f/xxxxxxx",
+                    "subject": "Bericht via de website",
+                    "labelPosition": "left",
+                    "submitLabel": "Versturen",
+                    "fields": [
+                      {
+                        "type": "text",
+                        "name": "naam",
+                        "label": "Naam",
+                        "required": true
+                      },
+                      {
+                        "type": "email",
+                        "name": "email",
+                        "label": "E-mail",
+                        "required": true
+                      },
+                      {
+                        "type": "textarea",
+                        "name": "bericht",
+                        "label": "Bericht",
+                        "required": true
+                      },
+                      {
+                        "type": "checkbox",
+                        "name": "toestemming",
+                        "label": "Ik ga akkoord met de privacyverklaring",
+                        "required": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "zoeken.html",
+      "title": "Zoeken",
+      "showInNavbar": false,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<h1>Zoeken</h1>"
+                  }
+                },
+                {
+                  "type": "search",
+                  "colSpan": 12,
+                  "data": {
+                    "mode": "results"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "mozaiek.html",
+      "title": "Verhalenbundel Mozaïek",
+      "showInNavbar": false,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<h1>Verhalenbundel Mozaïek</h1>"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "file": "blog/de-nacht-van-het-vertrek.html",
+      "title": "De nacht van het vertrek",
+      "date": "2026-07-14",
+      "time": "20:44",
+      "category": "op-de-vlucht",
+      "excerptAuto": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<p>Dit is het verhaal “De nacht van het vertrek”. Het begint op een gewone dag, maar niets blijft gewoon.</p><p>Tweede alinea met meer details over de reis.</p><p><br></p><p>Een gedicht na een witregel.</p>"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "blog/een-grens-in-de-mist.html",
+      "title": "Een grens in de mist",
+      "date": "2026-08-02",
+      "time": "09:15",
+      "category": "op-de-vlucht",
+      "excerptAuto": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<p>Dit is het verhaal “Een grens in de mist”. Het begint op een gewone dag, maar niets blijft gewoon.</p><p>Tweede alinea met meer details over de reis.</p><p><br></p><p>Een gedicht na een witregel.</p>"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "blog/brood-van-een-vreemde.html",
+      "title": "Brood van een vreemde",
+      "date": "2026-08-21",
+      "time": "",
+      "category": "op-de-vlucht",
+      "excerptAuto": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<p>Dit is het verhaal “Brood van een vreemde”. Het begint op een gewone dag, maar niets blijft gewoon.</p><p>Tweede alinea met meer details over de reis.</p><p><br></p><p>Een gedicht na een witregel.</p>"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "blog/de-trein-naar-het-noorden.html",
+      "title": "De trein naar het noorden",
+      "date": "2026-09-09",
+      "time": "",
+      "category": "onderweg",
+      "excerptAuto": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<p>Dit is het verhaal “De trein naar het noorden”. Het begint op een gewone dag, maar niets blijft gewoon.</p><p>Tweede alinea met meer details over de reis.</p><p><br></p><p>Een gedicht na een witregel.</p>"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "blog/een-brief-van-moeder.html",
+      "title": "Een brief van moeder",
+      "date": "2026-09-30",
+      "time": "20:44",
+      "category": "onderweg",
+      "excerptAuto": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<p>Dit is het verhaal “Een brief van moeder”. Het begint op een gewone dag, maar niets blijft gewoon.</p><p>Tweede alinea met meer details over de reis.</p><p><br></p><p>Een gedicht na een witregel.</p>"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "blog/het-eerste-woord-nederlands.html",
+      "title": "Het eerste woord Nederlands",
+      "date": "2026-10-05",
+      "time": "09:15",
+      "category": "onderweg",
+      "excerptAuto": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<p>Dit is het verhaal “Het eerste woord Nederlands”. Het begint op een gewone dag, maar niets blijft gewoon.</p><p>Tweede alinea met meer details over de reis.</p><p><br></p><p>Een gedicht na een witregel.</p>"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "blog/mijn-eigen-sleutel.html",
+      "title": "Mijn eigen sleutel",
+      "date": "2026-10-16",
+      "time": "",
+      "category": "in-de-vrijheid",
+      "excerptAuto": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<p>Dit is het verhaal “Mijn eigen sleutel”. Het begint op een gewone dag, maar niets blijft gewoon.</p><p>Tweede alinea met meer details over de reis.</p><p><br></p><p>Een gedicht na een witregel.</p>"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "blog/een-nieuw-begin.html",
+      "title": "Een nieuw begin",
+      "date": "2026-11-03",
+      "time": "",
+      "category": "in-de-vrijheid",
+      "excerptAuto": true,
+      "sections": [
+        {
+          "columns": [
+            {
+              "width": 100,
+              "blocks": [
+                {
+                  "type": "text",
+                  "colSpan": 12,
+                  "data": {
+                    "html": "<p>Dit is het verhaal “Een nieuw begin”. Het begint op een gewone dag, maar niets blijft gewoon.</p><p>Tweede alinea met meer details over de reis.</p><p><br></p><p>Een gedicht na een witregel.</p>"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comments": [
+        {
+          "name": "Anna",
+          "date": "2026-11-04",
+          "time": "10:12",
+          "text": "Wat een mooi verhaal.\n\nDank je wel voor het delen."
+        },
+        {
+          "name": "Karim",
+          "date": "2026-11-05",
+          "text": "Herkenbaar!"
+        }
+      ]
+    }
+  ],
+  "header": {
+    "sections": [
+      {
+        "style": {
+          "valign": "center",
+          "padding": "compact"
+        },
+        "columns": [
+          {
+            "width": 35,
+            "blocks": [
+              {
+                "type": "site-title",
+                "colSpan": 12,
+                "data": {}
+              }
+            ]
+          },
+          {
+            "width": 65,
+            "blocks": [
+              {
+                "type": "menu",
+                "colSpan": 11,
+                "data": {
+                  "align": "right",
+                  "links": [
+                    {
+                      "label": "Verhalenbundel Mozaïek",
+                      "href": "mozaiek.html",
+                      "style": "button"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "search",
+                "colSpan": 1,
+                "data": {
+                  "mode": "icon"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "sections": [
+      {
+        "columns": [
+          {
+            "width": 60,
+            "blocks": [
+              {
+                "type": "text",
+                "colSpan": 12,
+                "data": {
+                  "html": "<p>© 2026 Het Pad naar Vrijheid</p>"
+                }
+              },
+              {
+                "type": "embed",
+                "colSpan": 12,
+                "data": {
+                  "code": "<a href=\"{{root}}contact.html\">Contact</a> · <a href=\"zoeken.html\">Zoeken</a>"
+                }
+              }
+            ]
+          },
+          {
+            "width": 40,
+            "blocks": [
+              {
+                "type": "social",
+                "colSpan": 12,
+                "data": {
+                  "mode": "share",
+                  "networks": [
+                    "facebook",
+                    "whatsapp",
+                    "email"
+                  ],
+                  "label": "Delen:",
+                  "align": "right"
+                }
+              },
+              {
+                "type": "social",
+                "colSpan": 12,
+                "data": {
+                  "mode": "follow",
+                  "align": "right",
+                  "links": [
+                    {
+                      "network": "facebook",
+                      "url": "https://facebook.com/example"
+                    },
+                    {
+                      "network": "instagram",
+                      "url": "https://instagram.com/example"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

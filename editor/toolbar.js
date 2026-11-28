@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Floating text toolbar — appears above a text box while she types in it.
+   Floating text toolbar — appears above a text box while typing in it.
    It works on the browser's selection (execCommand), then fires an "input"
    event so the text editor writes the result into the tree.
    ========================================================================== */
@@ -15,6 +15,8 @@ function btn(attrs, icon, label) {
   return `<button type="button" ${attrs} title="${label}" aria-label="${label}">${iconSvg(icon)}</button>`;
 }
 
+const COLOR_NAMES = { primary: 'Main color', secondary: 'Second color', muted: 'Grey' };
+
 function build() {
   bar = document.createElement('div');
   bar.className = 'text-toolbar';
@@ -29,6 +31,12 @@ function build() {
         ${Object.entries(D.HIGHLIGHTS).map(([name, h]) => `<button type="button" class="tt-swatch" data-highlight="${name}" style="background:${h.color}" title="${h.label} highlight" aria-label="${h.label} highlight"></button>`).join('')}
         ${btn('class="tt-swatch tt-swatch--none" data-highlight=""', 'ban', 'No highlight')}
       </div></div>
+    <div class="tt-hl">${btn('data-cmd="color"', 'baseline', 'Text color')}
+      <div class="tt-palette tt-palette--color" hidden>
+        ${D.TEXT_COLORS.map((name) => `<button type="button" class="tt-swatch tt-swatch--${name}" data-color="${name}" title="${COLOR_NAMES[name]}" aria-label="${COLOR_NAMES[name]}"></button>`).join('')}
+        ${btn('class="tt-swatch tt-swatch--none" data-color=""', 'ban', 'Normal text color')}
+      </div></div>
+    ${btn('data-cmd="superscript"', 'superscript', 'Small and raised (like 1st)')}
     <span class="tt-sep"></span>
     ${btn('data-align="left"', 'align-left', 'Align left')}${btn('data-align="center"', 'align-center', 'Center')}${btn('data-align="right"', 'align-right', 'Align right')}${btn('data-align="justify"', 'align-justify', 'Justify')}
     <span class="tt-sep"></span>
@@ -37,6 +45,7 @@ function build() {
 }
 
 const palette = () => bar.querySelector('.tt-palette');
+const colorPalette = () => bar.querySelector('.tt-palette--color');
 
 function activeEditor() {
   const sel = window.getSelection();
@@ -94,6 +103,7 @@ const COMMANDS = {
   italic: () => document.execCommand('italic'),
   underline: () => document.execCommand('underline'),
   list: () => document.execCommand('insertUnorderedList'),
+  superscript: () => document.execCommand('superscript'),
   link: () => {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed) { toast('First select (highlight) the words you want to turn into a link.'); return; }
@@ -132,6 +142,29 @@ function applyHighlight(name) {
     document.execCommand('hiliteColor', false, D.HIGHLIGHTS[name].color);
     document.execCommand('styleWithCSS', false, false);
   }
+}
+
+// Text color = one of the theme's colors, saved as <span class="text-primary">.
+// The browser colors the selection with a marker color first; those spans
+// are then swapped for the class.
+const MARKER = '#010203';
+function applyColor(name) {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) { toast('First select (highlight) the words you want to color.'); return; }
+  const range = sel.getRangeAt(0);
+  editor.querySelectorAll('span[class*="text-"]').forEach((m) => { if (range.intersectsNode(m)) m.replaceWith(...m.childNodes); });
+  if (!name) return;
+  document.execCommand('styleWithCSS', false, true);
+  document.execCommand('foreColor', false, MARKER);
+  document.execCommand('styleWithCSS', false, false);
+  editor.querySelectorAll('span[style], font[color]').forEach((el) => {
+    const c = el.tagName === 'FONT' ? el.getAttribute('color') : el.style.color;
+    if (!/^(#010203|rgb\(1, 2, 3\))$/i.test(String(c).trim())) return;
+    const span = document.createElement('span');
+    span.className = `text-${name}`;
+    span.append(...el.childNodes);
+    el.replaceWith(span);
+  });
 }
 
 function changed() {
@@ -175,7 +208,7 @@ function updateState() {
   bar.querySelector('.tt-style').value = styleKeyOf(b);
   const align = alignOf(b);
   bar.querySelectorAll('[data-align]').forEach((x) => x.classList.toggle('is-on', x.dataset.align === align));
-  for (const cmd of ['bold', 'italic', 'underline']) {
+  for (const cmd of ['bold', 'italic', 'underline', 'superscript']) {
     let on = false;
     try { on = document.queryCommandState(cmd); } catch { /* ignore */ }
     bar.querySelector(`[data-cmd="${cmd}"]`).classList.toggle('is-on', on);
@@ -188,8 +221,15 @@ export function initToolbar() {
   bar.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || !editor) return;
-    if (b.dataset.cmd === 'highlight') { palette().hidden = !palette().hidden; return; }
+    if (b.dataset.cmd === 'highlight') { palette().hidden = !palette().hidden; colorPalette().hidden = true; return; }
     if (b.dataset.highlight != null) { applyHighlight(b.dataset.highlight); palette().hidden = true; changed(); return; }
+    if (b.dataset.cmd === 'color') {
+      const t = store.site.settings.theme;
+      const fill = { primary: t.primaryColor, secondary: t.secondaryColor, muted: '#736c62' };
+      colorPalette().querySelectorAll('[data-color]').forEach((x) => { if (x.dataset.color) x.style.background = fill[x.dataset.color]; });
+      colorPalette().hidden = !colorPalette().hidden; palette().hidden = true; return;
+    }
+    if (b.dataset.color != null) { applyColor(b.dataset.color); colorPalette().hidden = true; changed(); return; }
     if (b.dataset.align) { applyAlign(b.dataset.align); changed(); return; }
     if (b.dataset.cmd && COMMANDS[b.dataset.cmd]) { COMMANDS[b.dataset.cmd](); changed(); }
   });

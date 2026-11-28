@@ -48,7 +48,7 @@
           Start from a <a href="starters.html">starter file</a>, or <a href="ai.html">let an AI write one</a>. The smallest useful file:
 <pre><code>{
   "generator": "Pebble",
-  "version": 5,
+  "version": 6,
   "settings": { "siteName": "Maple Street Bakery" },
   "pages": [
     {
@@ -70,6 +70,7 @@
         </li>
         <li id="check"><strong>Check it in the playground</strong>
           Paste the file into the <a href="playground.html">playground</a>. It explains every problem in plain words (a bad file name, an unknown block type, a missing quote), shows the pages as they will look, and lets you download a cleaned <code>site.json</code> or all the files as a .zip.
+          <span class="c">On your own computer, the same check and build run from the command line (Node 18+, in a clone of the Pebble repository): <code>npm install</code>, then <code>npm run check -- site.json</code> to check, or <code>npm run compile -- site.json out</code> to write every file into <code>out/</code>.</span>
         </li>
         <li id="photos"><strong>Add photos (optional)</strong>
           Put them in <code>assets/images/</code> in the repository and refer to them by their path from the root:
@@ -114,7 +115,7 @@ git push</code></pre>
 
       <h2 id="checklist">Checklist</h2>
       <ul>
-        <li><code>"generator": "Pebble"</code> and <code>"version": 5</code> at the top of <code>site.json</code>.</li>
+        <li><code>"generator": "Pebble"</code> and <code>"version": 6</code> at the top of <code>site.json</code>.</li>
         <li>A page with <code>"file": "index.html"</code>.</li>
         <li>File names: lowercase letters, digits and dashes, ending in <code>.html</code>; posts in <code>blog/</code>.</li>
         <li>The playground says <em>Valid</em> (or only shows changes you’re happy with).</li>

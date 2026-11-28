@@ -39,7 +39,7 @@ const readRef = () => (store.hasDraftBranch ? store.service.draftBranch : store.
 
 /** Text files Pebble reads: site.json, the CSS, pages and posts (and v2–v4 files, for importing). */
 const isSiteFile = (path) => /^(?:blog\/)?[a-z0-9][a-z0-9-]{0,60}\.html$/.test(path) ||
-  ['site.json', 'site-config.json', 'global.css', 'theme.css'].includes(path);
+  ['site.json', 'site-config.json', 'global.css', 'theme.css', 'search-index.json', 'pebble.js'].includes(path);
 
 async function loadRemoteFiles(ref) {
   const svc = store.service;

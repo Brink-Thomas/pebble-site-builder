@@ -1,0 +1,14 @@
+{
+  "name": "pebble-site-builder",
+  "private": true,
+  "description": "Pebble: a data-first static website builder. The app needs no build step; this file is only for the command-line tools.",
+  "type": "module",
+  "scripts": {
+    "compile": "node tools/compile.mjs",
+    "check": "node tools/compile.mjs --check",
+    "test": "node tools/test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}

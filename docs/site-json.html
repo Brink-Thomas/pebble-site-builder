@@ -21,12 +21,12 @@
     <main class="content">
       <p class="eyebrow">Reference</p>
       <h1>site.json</h1>
-      <p class="lead">The complete format (version 5). Every field is optional unless marked <strong>required</strong>; anything left out gets the default shown. Pebble validates the file when it opens it: unknown fields are removed and invalid values are replaced by their default. The <a href="playground.html">playground</a> lists exactly what it would change.</p>
+      <p class="lead">The complete format (version 6; what changed since version 5 is listed in <a href="CHANGELOG-features.md">CHANGELOG-features.md</a>). Every field is optional unless marked <strong>required</strong>; anything left out gets the default shown. Pebble validates the file when it opens it: unknown fields are removed and invalid values are replaced by their default. The <a href="playground.html">playground</a> lists exactly what it would change.</p>
 
       <h2 id="top-level">Top level</h2>
 <pre><code>{
   "generator": "Pebble",
-  "version": 5,
+  "version": 6,
   "settings": { … },
   "blogPage": "blog.html",
   "pages":  [ PAGE, … ],
@@ -37,7 +37,7 @@
       <div class="table-wrap"><table>
         <tr><th>Field</th><th>Type</th><th>Default</th><th>Notes</th></tr>
         <tr><td><code>generator</code></td><td>string</td><td><strong>required</strong></td><td>Exactly <code>"Pebble"</code>. Without it, Pebble doesn’t recognise the repository as a Pebble website.</td></tr>
-        <tr><td><code>version</code></td><td>number</td><td><code>5</code></td><td>The format version.</td></tr>
+        <tr><td><code>version</code></td><td>number</td><td><code>6</code></td><td>The format version. Older files (version 5) are upgraded when Pebble opens them: see <a href="#upgrading">Upgrading</a>.</td></tr>
         <tr><td><code>settings</code></td><td>object</td><td>defaults</td><td>Website-wide settings: <a href="#settings">below</a>.</td></tr>
         <tr><td><code>blogPage</code></td><td>string</td><td><code>""</code></td><td>The file of the page that lists the posts. If empty, Pebble picks a page with a <code>blog-feed</code> block. Must be one of <code>pages</code>.</td></tr>
         <tr><td><code>pages</code></td><td>array</td><td>a Home page</td><td>In menu order. A page with <code>"file": "index.html"</code> is added if missing.</td></tr>
@@ -48,21 +48,36 @@
       <h2 id="settings">settings</h2>
 <pre><code>"settings": {
   "siteName": "Maple Street Bakery",
-  "theme": { "primaryColor": "#b85c38", "secondaryColor": "#6b8b4f", "fontFamily": "classic", "borderRadius": 14, "blockSpacing": 16 },
-  "typography": { "styles": { … }, "customFont": null },
+  "siteUrl": "https://www.maplestreetbakery.com/",
+  "language": "en",
+  "dateFormat": "long",
+  "labels": {},
+  "theme": { "primaryColor": "#b85c38", "secondaryColor": "#6b8b4f", "fontFamily": "classic", "borderRadius": 14, "blockSpacing": 16, "pageWidth": 1100 },
+  "typography": { "styles": { … }, "customFonts": [] },
   "branding": { "logo": "", "logoHeight": 44, "logoMode": "logo-name", "favicon": "" },
   "hero": { "enabled": false, "src": "", "position": "below", "size": "medium" },
+  "blog": { "excerptMode": "chars", "excerptLength": 160, "datePosition": "above", "datePrefix": "",
+            "showTime": false, "showCover": true, "breadcrumb": false, "prevNext": false, "prevNextScope": "all" },
+  "categories": [],
+  "comments": { "provider": "none", "repo": "", "repoId": "", "category": "", "categoryId": "",
+                "mapping": "pathname", "reactions": true, "theme": "light" },
+  "backToTop": false,
   "customCss": ""
 }</code></pre>
       <div class="table-wrap"><table>
         <tr><th>Field</th><th>Values</th><th>Default</th><th>What it does</th></tr>
         <tr><td><code>siteName</code></td><td>text, max 80</td><td><code>"My website"</code></td><td>Shown by the <code>site-title</code> block and in every browser-tab title (<em>Page – Site name</em>).</td></tr>
+        <tr><td><code>siteUrl</code></td><td><code>https://…</code> or <code>""</code></td><td><code>""</code></td><td>The website’s own address; a trailing <code>/</code> is added. Adds <code>&lt;link rel="canonical"&gt;</code> and <code>og:</code> tags to every page; needed by <a href="blocks.html#social">share buttons</a>.</td></tr>
+        <tr><td><code>language</code></td><td><code>en</code>, <code>nl</code>, <code>de</code>, <code>fr</code>, <code>es</code> or any <code>xx</code> / <code>xx-YY</code></td><td><code>en</code></td><td><code>&lt;html lang&gt;</code>, month names and the words Pebble writes (“Read more”, “Next”…). Other codes use English words (override them in <code>labels</code>) and the browser’s month names.</td></tr>
+        <tr><td><code>dateFormat</code></td><td><code>long</code> | <code>short</code> | <code>numeric</code></td><td><code>long</code></td><td>Dutch: <em>16 oktober 2026</em> · <em>16 okt 2026</em> · <em>16-10-2026</em>. English: <em>16 October 2026</em> · <em>16 Oct 2026</em> · <em>16/10/2026</em>.</td></tr>
+        <tr><td><code>labels</code></td><td>object</td><td><code>{}</code></td><td>Your own words for Pebble’s texts: <a href="#labels">below</a>.</td></tr>
         <tr><td><code>theme.primaryColor</code></td><td><code>#rrggbb</code></td><td><code>#b85c38</code></td><td>“Main color”: buttons, links, the current menu item. → <code>--primary-color</code></td></tr>
         <tr><td><code>theme.secondaryColor</code></td><td><code>#rrggbb</code></td><td><code>#6b8b4f</code></td><td>“Second color”: dates, card edges, quotes. → <code>--secondary-color</code></td></tr>
-        <tr><td><code>theme.fontFamily</code></td><td>a font key</td><td><code>classic</code></td><td>The website font. Keys: <a href="design.html#fonts">Fonts</a>. <code>custom</code> uses <code>typography.customFont</code>.</td></tr>
+        <tr><td><code>theme.fontFamily</code></td><td>a font key</td><td><code>classic</code></td><td>The website font. Keys: <a href="design.html#fonts">Fonts</a>. <code>custom</code>, <code>custom2</code>, <code>custom3</code> use <code>typography.customFonts[0]</code>, <code>[1]</code>, <code>[2]</code>.</td></tr>
         <tr><td><code>theme.borderRadius</code></td><td>0–40</td><td><code>14</code></td><td>“Roundness” in px. → <code>--border-radius</code></td></tr>
         <tr><td><code>theme.blockSpacing</code></td><td>4–48</td><td><code>16</code></td><td>“Spacing” between blocks in px. → <code>--block-spacing</code></td></tr>
-        <tr><td><code>typography</code></td><td>object</td><td>defaults</td><td>The five text styles and an optional Google Font: <a href="#typography">below</a>.</td></tr>
+        <tr><td><code>theme.pageWidth</code></td><td>720–1600</td><td><code>1100</code></td><td>The widest the content gets, in px. → <code>--page-width</code></td></tr>
+        <tr><td><code>typography</code></td><td>object</td><td>defaults</td><td>The five text styles and up to three Google Fonts: <a href="#typography">below</a>.</td></tr>
         <tr><td><code>branding.logo</code></td><td>image path</td><td><code>""</code></td><td>A logo shown by the <code>site-title</code> block.</td></tr>
         <tr><td><code>branding.logoHeight</code></td><td>16–140</td><td><code>44</code></td><td>Logo height in px.</td></tr>
         <tr><td><code>branding.logoMode</code></td><td><code>logo-name</code> | <code>logo</code></td><td><code>logo-name</code></td><td>Logo with the website name, or the logo only.</td></tr>
@@ -72,6 +87,10 @@
         <tr><td><code>hero.position</code></td><td><code>below</code> | <code>behind</code></td><td><code>below</code></td><td>A banner below the header’s sections, or behind them (with white text and a dark gradient).</td></tr>
         <tr><td><code>hero.size</code></td><td><code>small</code> | <code>medium</code> | <code>large</code></td><td><code>medium</code></td><td>220 / 360 / 520 px tall (below) or 240 / 380 / 560 px (behind).</td></tr>
         <tr><td><code>customCss</code></td><td>CSS text</td><td><code>""</code></td><td>Extra CSS, published as <code>theme.css</code> and loaded after <code>global.css</code>. See <a href="design.html#theme-css">theme.css</a>.</td></tr>
+        <tr><td><code>blog</code></td><td>object</td><td>defaults</td><td>How posts look: <a href="#blog">below</a>.</td></tr>
+        <tr><td><code>categories</code></td><td>list</td><td><code>[]</code></td><td>Blog categories: <a href="#categories">below</a>.</td></tr>
+        <tr><td><code>comments</code></td><td>object</td><td>off</td><td>New comments with giscus: <a href="#comments">below</a>.</td></tr>
+        <tr><td><code>backToTop</code></td><td>boolean</td><td><code>false</code></td><td>A “Back to top” link (<code>a.back-to-top</code>) at the end of the footer.</td></tr>
       </table></div>
 
       <h3 id="typography">settings.typography</h3>
@@ -83,48 +102,106 @@
     "paragraph":  { "name": "Paragraph",    "font": "", "size": 18, "lineHeight": 1.65, "weight": 400 },
     "small":      { "name": "Small text",   "font": "", "size": 14, "lineHeight": 1.5,  "weight": 400 }
   },
-  "customFont": null
+  "customFonts": []
 }</code></pre>
       <div class="table-wrap"><table>
         <tr><th>Style</th><th>HTML</th><th>Field limits</th></tr>
-        <tr><td><code>title</code></td><td><code>&lt;h1&gt;</code></td><td rowspan="5"><code>name</code>: max 30 (the label in the editor’s text toolbar)<br><code>font</code>: <code>""</code> (= the website font), a <a href="design.html#fonts">font key</a> or <code>custom</code><br><code>size</code>: 10–120 (px)<br><code>lineHeight</code>: 0.9–2.6<br><code>weight</code>: 300, 400, 500, 600, 700, 800, 900</td></tr>
+        <tr><td><code>title</code></td><td><code>&lt;h1&gt;</code></td><td rowspan="5"><code>name</code>: max 30 (the label in the editor’s text toolbar)<br><code>font</code>: <code>""</code> (= the website font), a <a href="design.html#fonts">font key</a>, or <code>custom</code> / <code>custom2</code> / <code>custom3</code><br><code>size</code>: 10–120 (px)<br><code>lineHeight</code>: 0.9–2.6<br><code>weight</code>: 300, 400, 500, 600, 700, 800, 900</td></tr>
         <tr><td><code>heading</code></td><td><code>&lt;h2&gt;</code></td></tr>
         <tr><td><code>subheading</code></td><td><code>&lt;h3&gt;</code></td></tr>
         <tr><td><code>paragraph</code></td><td><code>&lt;p&gt;</code></td></tr>
         <tr><td><code>small</code></td><td><code>&lt;p class="text-small"&gt;</code></td></tr>
       </table></div>
-      <p>You can give only the styles and fields you want to change; the rest keep their defaults. <code>customFont</code> is <code>{ "name": "Dancing Script", "url": "https://fonts.googleapis.com/css2?family=Dancing+Script…" }</code>. Only <code>fonts.googleapis.com</code> is accepted, and Pebble rebuilds the URL from the family name, so the easiest is to give just the name: <code>{ "name": "Dancing Script" }</code>.</p>
+      <p>You can give only the styles and fields you want to change; the rest keep their defaults.</p>
+      <p><code>customFonts</code> is a list of up to three Google Fonts: <code>[{ "name": "Raleway", "url": "https://fonts.googleapis.com/css2?family=Raleway:wght@400;700&amp;display=swap" }, { "name": "Lobster" }]</code>. The first is font key <code>custom</code>, the second <code>custom2</code>, the third <code>custom3</code>. Only <code>fonts.googleapis.com</code> is accepted; Pebble rebuilds the URL from the family name and keeps the weights in a link (<code>wght@400;700</code>). With only a <code>name</code>, Google’s default weight is loaded (right for fonts with one weight, like Lobster). All fonts load with one <code>@import</code> at the top of <code>global.css</code>.</p>
+
+      <h3 id="labels">settings.labels</h3>
+      <p>Pebble writes some words itself, in the website’s <code>language</code>. Give your own text for any of these keys (max 80 characters each); other keys are removed, and a text equal to the built-in one isn’t stored.</p>
+      <div class="table-wrap"><table>
+        <tr><th>Key</th><th>English</th><th>Dutch</th><th>Used for</th></tr>
+        <tr><td><code>readMore</code></td><td>Read more</td><td>Lees meer</td><td>Card links, feed “read more”</td></tr>
+        <tr><td><code>noPosts</code></td><td>No blog posts yet.</td><td>Nog geen berichten.</td><td>An empty blog list</td></tr>
+        <tr><td><code>home</code></td><td>Home</td><td>Home</td><td>First breadcrumb item</td></tr>
+        <tr><td><code>previous</code>, <code>next</code></td><td>Previous, Next</td><td>Vorige, Volgende</td><td>Page numbers, previous / next post</td></tr>
+        <tr><td><code>page</code></td><td>Page</td><td>Pagina</td><td>Browser-tab title of page 2, 3…</td></tr>
+        <tr><td><code>pagination</code></td><td>Pages</td><td>Pagina’s</td><td>Screen-reader name of the page numbers</td></tr>
+        <tr><td><code>search</code>, <code>searchPlaceholder</code>, <code>searchButton</code></td><td>Search, Search…, Search</td><td>Zoeken, Zoeken…, Zoeken</td><td>Search box</td></tr>
+        <tr><td><code>searchNoResults</code></td><td>Nothing found.</td><td>Niets gevonden.</td><td>Search results</td></tr>
+        <tr><td><code>searchResults</code></td><td>{n} results for “{q}”</td><td>{n} resultaten voor “{q}”</td><td>Search results (<code>{n}</code> count, <code>{q}</code> words)</td></tr>
+        <tr><td><code>allPosts</code></td><td>All posts</td><td>Alle berichten</td><td>Results page without JavaScript</td></tr>
+        <tr><td><code>comments</code></td><td>Comments</td><td>Reacties</td><td>Heading above comments</td></tr>
+        <tr><td><code>at</code></td><td>at</td><td>om</td><td>Between date and time: <em>14 juli 2026 om 20:44</em></td></tr>
+        <tr><td><code>backToTop</code></td><td>Back to top</td><td>Naar boven</td><td><code>backToTop</code> link</td></tr>
+        <tr><td><code>send</code></td><td>Send</td><td>Versturen</td><td>Form button</td></tr>
+        <tr><td><code>menu</code></td><td>Menu</td><td>Menu</td><td>Menu name for screen readers</td></tr>
+        <tr><td><code>share</code></td><td>Share</td><td>Delen</td><td>Share buttons (screen readers)</td></tr>
+        <tr><td><code>breadcrumb</code></td><td>You are here</td><td>U bent hier</td><td>Breadcrumb name for screen readers</td></tr>
+      </table></div>
+
+      <h3 id="blog">settings.blog</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Values</th><th>Default</th><th>What it does</th></tr>
+        <tr><td><code>excerptMode</code></td><td><code>chars</code> | <code>first-paragraph</code></td><td><code>chars</code></td><td>Automatic summaries: the first <code>excerptLength</code> characters (headings skipped, cut at a word), or the whole first paragraph (max 400).</td></tr>
+        <tr><td><code>excerptLength</code></td><td>40–400</td><td><code>160</code></td><td>Used by <code>chars</code>.</td></tr>
+        <tr><td><code>datePosition</code></td><td><code>above</code> | <code>below</code></td><td><code>above</code></td><td>The date above or below a post’s title.</td></tr>
+        <tr><td><code>datePrefix</code></td><td>text, max 40</td><td><code>""</code></td><td>Text before the date, e.g. <code>"Published on"</code>.</td></tr>
+        <tr><td><code>showTime</code></td><td>boolean</td><td><code>false</code></td><td>Show a post’s <code>time</code> after its date.</td></tr>
+        <tr><td><code>showCover</code></td><td>boolean</td><td><code>true</code></td><td>The cover photo at the top of a post.</td></tr>
+        <tr><td><code>breadcrumb</code></td><td>boolean</td><td><code>false</code></td><td>A breadcrumb above every post (Home » category page or blog page » post).</td></tr>
+        <tr><td><code>prevNext</code></td><td>boolean</td><td><code>false</code></td><td>Links to the older and newer post below every post.</td></tr>
+        <tr><td><code>prevNextScope</code></td><td><code>all</code> | <code>category</code></td><td><code>all</code></td><td>Only posts of the same category.</td></tr>
+      </table></div>
+
+      <h3 id="categories">settings.categories</h3>
+<pre><code>"categories": [
+  { "slug": "travel", "name": "Travel", "page": "travel.html" },
+  { "slug": "poems",  "name": "Poems",  "page": "" }
+]</code></pre>
+      <p>Up to 50. <code>slug</code>: lowercase letters, digits and dashes (<code>^[a-z0-9][a-z0-9-]{0,40}$</code>), unique: a category without one is removed. <code>name</code>: max 60. <code>page</code>: a page of the website or <code>""</code>; that page is where the breadcrumb, the post’s category name and the current menu item point. Give that page a <a href="blocks.html#blog-feed"><code>blog-feed</code></a> with <code>"category": "travel"</code>. Posts get a category with <code>"category": "travel"</code>.</p>
+
+      <h3 id="comments">settings.comments</h3>
+<pre><code>"comments": { "provider": "giscus", "repo": "me/my-site", "repoId": "R_kgDO…", "category": "Comments",
+              "categoryId": "DIC_kwDO…", "mapping": "pathname", "reactions": true, "theme": "light" }</code></pre>
+      <p>Comments you already have (for example imported from an old website) go in each post’s <a href="#posts"><code>comments</code></a> and are always shown. For <em>new</em> comments, Pebble can add <a href="https://giscus.app">giscus</a> (comments stored as GitHub Discussions; commenters sign in with GitHub). Set it up on giscus.app and copy the four values. The script is only added when <code>provider</code> is <code>"giscus"</code> and <code>repo</code>, <code>repoId</code>, <code>category</code> and <code>categoryId</code> are all filled in. <code>mapping</code>: <code>pathname</code> | <code>url</code> | <code>title</code> | <code>og:title</code>. <code>theme</code>: <code>light</code> | <code>dark</code> | <code>preferred_color_scheme</code>.</p>
 
       <h2 id="pages">pages</h2>
-<pre><code>{ "file": "about.html", "title": "About me", "showInNavbar": true, "sections": [ SECTION, … ] }</code></pre>
+<pre><code>{ "file": "about.html", "title": "About me", "showInNavbar": true, "parent": "", "sections": [ SECTION, … ] }</code></pre>
       <div class="table-wrap"><table>
         <tr><th>Field</th><th>Values</th><th>Default</th><th>Notes</th></tr>
-        <tr><td><code>file</code></td><td><code>^[a-z0-9][a-z0-9-]{0,60}\.html$</code></td><td><strong>required</strong></td><td>The page’s address. Lowercase letters, digits and dashes. Not <code>header.html</code> or <code>footer.html</code>. Unique. A page with an invalid name is removed.</td></tr>
+        <tr><td><code>file</code></td><td><code>^[a-z0-9][a-z0-9-]{0,60}\.html$</code></td><td><strong>required</strong></td><td>The page’s address. Lowercase letters, digits and dashes. Not <code>header.html</code> or <code>footer.html</code>, and not ending in <code>-page-&lt;number&gt;.html</code> (reserved for <a href="output.html#paging">page 2, 3…</a> of a blog list). Unique. A page with an invalid name is removed.</td></tr>
         <tr><td><code>title</code></td><td>text, max 80</td><td>from the file name</td><td>Menu label, browser-tab title.</td></tr>
         <tr><td><code>showInNavbar</code></td><td>boolean</td><td><code>true</code></td><td><code>true</code>: in the menu (“Main Menu” in the editor). <code>false</code>: published but not linked from the menu (“Other Pages”).</td></tr>
+        <tr><td><code>parent</code></td><td>a page file or <code>""</code></td><td><code>""</code></td><td>Makes this a sub-page: it appears in a drop-down under that page in the menu, and in the breadcrumb. One level deep: the parent must not have a parent itself. Invalid values become <code>""</code>.</td></tr>
         <tr><td><code>sections</code></td><td>array</td><td>one empty section</td><td><a href="#sections">Sections</a>.</td></tr>
-        <tr><td><code>id</code></td><td>string</td><td>generated</td><td>Used by the editor only; never published. You don’t need to write ids.</td></tr>
+        <tr><td><code>id</code></td><td>string</td><td>generated</td><td>Used by the editor only; never published. You don’t need to write ids: missing ones are derived from the position (<code>p-about</code>, <code>s-about-0</code>, <code>b-about-0-0-1</code>), so the same file always gives the same result.</td></tr>
       </table></div>
       <p>The order of <code>pages</code> is the order of the menu (pages with <code>showInNavbar: false</code> are skipped).</p>
 
       <h2 id="posts">posts</h2>
-<pre><code>{ "file": "blog/first-frost.html", "title": "The first frost", "date": "2026-11-20",
-  "thumbnail": "assets/images/frost.jpg", "excerpt": "", "excerptAuto": true, "sections": [ SECTION, … ] }</code></pre>
+<pre><code>{ "file": "blog/first-frost.html", "title": "The first frost", "date": "2026-11-20", "time": "07:30",
+  "category": "garden", "thumbnail": "assets/images/frost.jpg", "excerpt": "", "excerptAuto": true,
+  "allowComments": true, "comments": [ COMMENT, … ], "sections": [ SECTION, … ] }
+COMMENT = { "name": "Ann", "date": "2026-11-21", "time": "09:12", "text": "Lovely!\n\nSecond paragraph." }</code></pre>
       <div class="table-wrap"><table>
         <tr><th>Field</th><th>Values</th><th>Default</th><th>Notes</th></tr>
         <tr><td><code>file</code></td><td><code>blog/</code> + page file rule</td><td><strong>required</strong></td><td>E.g. <code>blog/first-frost.html</code>.</td></tr>
         <tr><td><code>title</code></td><td>text, max 140</td><td>from the file name</td><td>Shown as the post’s heading and in blog lists.</td></tr>
-        <tr><td><code>date</code></td><td><code>YYYY-MM-DD</code></td><td>today</td><td>Posts are listed newest first. Shown as e.g. “20 November 2026”.</td></tr>
+        <tr><td><code>date</code></td><td><code>YYYY-MM-DD</code></td><td>today</td><td>Posts are listed newest first. Shown in the website’s <code>language</code> and <code>dateFormat</code>.</td></tr>
+        <tr><td><code>time</code></td><td><code>HH:MM</code> or <code>""</code></td><td><code>""</code></td><td>Shown after the date when <code>settings.blog.showTime</code> is on (<em>14 July 2026 at 20:44</em>). Also orders posts of the same day.</td></tr>
+        <tr><td><code>category</code></td><td>a category slug or <code>""</code></td><td><code>""</code></td><td>One of <a href="#categories"><code>settings.categories</code></a>; unknown slugs become <code>""</code>.</td></tr>
         <tr><td><code>thumbnail</code></td><td>image path</td><td><code>""</code></td><td>The cover photo: top of the post and in blog lists.</td></tr>
         <tr><td><code>excerpt</code></td><td>text, max 400</td><td><code>""</code></td><td>The summary in blog lists, and the page’s meta description.</td></tr>
-        <tr><td><code>excerptAuto</code></td><td>boolean</td><td><code>true</code></td><td><code>true</code>: Pebble writes the excerpt from the first words of the post’s text (about 160 characters). Set <code>false</code> to use your own <code>excerpt</code>.</td></tr>
-        <tr><td><code>sections</code></td><td>array</td><td>one empty section</td><td>The post’s body. The date, title and cover are added above it automatically.</td></tr>
+        <tr><td><code>excerptAuto</code></td><td>boolean</td><td><code>true</code></td><td><code>true</code>: Pebble writes the excerpt from the post’s text (see <a href="#blog"><code>settings.blog.excerptMode</code></a>). Set <code>false</code> to use your own <code>excerpt</code>.</td></tr>
+        <tr><td><code>allowComments</code></td><td>boolean</td><td><code>true</code></td><td><code>false</code> turns giscus off for this post.</td></tr>
+        <tr><td><code>comments</code></td><td>list, max 500</td><td><code>[]</code></td><td>Saved comments, shown under the post. <code>name</code> max 80, <code>date</code> <code>YYYY-MM-DD</code>, <code>time</code> <code>HH:MM</code>, <code>text</code> plain text max 5000 (a blank line starts a new paragraph). Comments without text are removed.</td></tr>
+        <tr><td><code>sections</code></td><td>array</td><td>one empty section</td><td>The post’s body. The category, date, title and cover are added above it automatically; comments and previous / next below it.</td></tr>
       </table></div>
       <p>Posts appear on the website through the <a href="blocks.html#blog-feed"><code>blog-feed</code></a> block. Add one to the page in <code>blogPage</code> (and maybe a short one, <code>"limit": 3</code>, on the homepage).</p>
 
       <h2 id="sections">Sections, columns and blocks</h2>
 <pre><code>SECTION = {
-  "style": { "bgColor": "", "bgImage": "", "overlayColor": "#000000", "overlayOpacity": 0, "tone": "dark", "valign": "top" },
+  "style": { "bgColor": "", "bgImage": "", "bgPosition": "center", "overlayColor": "#000000", "overlayOpacity": 0,
+             "tone": "dark", "valign": "top", "minHeight": 0, "padding": "normal", "anchor": "", "className": "" },
   "columns": [ COLUMN, … ]                <span class="c">1 to 4</span>
 }
 COLUMN = {
@@ -135,21 +212,28 @@ COLUMN = {
 BLOCK = {
   "type": "text",                         <span class="c">see Block types</span>
   "colSpan": 12,                          <span class="c">1–12 of the column's 12-column grid</span>
+  "className": "",                        <span class="c">extra CSS classes</span>
   "data": { … }                           <span class="c">depends on the type</span>
 }</code></pre>
       <div class="table-wrap"><table>
         <tr><th>Field</th><th>Values</th><th>Default</th><th>What it does</th></tr>
         <tr><td><code>style.bgColor</code></td><td><code>#rrggbb</code> or <code>""</code></td><td><code>""</code></td><td>Background colour, edge to edge.</td></tr>
         <tr><td><code>style.bgImage</code></td><td>image path or <code>""</code></td><td><code>""</code></td><td>Background photo (covers the section).</td></tr>
+        <tr><td><code>style.bgPosition</code></td><td><code>center</code> | <code>top</code> | <code>bottom</code> | <code>left</code> | <code>right</code></td><td><code>center</code></td><td>Which part of the photo stays in view.</td></tr>
         <tr><td><code>style.overlayColor</code></td><td><code>#rrggbb</code></td><td><code>#000000</code></td><td>A colour laid over the background photo…</td></tr>
         <tr><td><code>style.overlayOpacity</code></td><td>0–90</td><td><code>30</code> with a photo, else <code>0</code></td><td>…at this strength in %. Only used with <code>bgImage</code>.</td></tr>
         <tr><td><code>style.tone</code></td><td><code>dark</code> | <code>light</code></td><td><code>dark</code></td><td><code>light</code> = white text, for dark backgrounds and photos.</td></tr>
-        <tr><td><code>style.valign</code></td><td><code>top</code> | <code>center</code> | <code>bottom</code></td><td><code>top</code></td><td>How columns of different heights line up.</td></tr>
+        <tr><td><code>style.valign</code></td><td><code>top</code> | <code>center</code> | <code>bottom</code></td><td><code>top</code></td><td>How columns of different heights line up; with <code>minHeight</code>, also where the content sits in the section.</td></tr>
+        <tr><td><code>style.minHeight</code></td><td><code>0</code> or 40–1200</td><td><code>0</code></td><td>Minimum height in px (0 = as tall as its content). Handy for photo banners. On phones at most 70% of the screen.</td></tr>
+        <tr><td><code>style.padding</code></td><td><code>none</code> | <code>compact</code> | <code>normal</code> | <code>large</code></td><td><code>normal</code></td><td>Space above and below the section.</td></tr>
+        <tr><td><code>style.anchor</code></td><td><code>^[a-z][a-z0-9-]{0,40}$</code> or <code>""</code></td><td><code>""</code></td><td>Published as <code>id="…"</code>, so links like <code>about.html#team</code> jump here.</td></tr>
+        <tr><td><code>style.className</code></td><td>up to 3 classes</td><td><code>""</code></td><td>Extra classes for <a href="design.html#theme-css">theme.css</a>; each <code>^[a-z][a-z0-9-]{0,40}$</code>, space-separated.</td></tr>
         <tr><td><code>columns</code></td><td>1–4 columns</td><td>one column</td><td>Extra columns beyond 4 are removed (with their blocks).</td></tr>
         <tr><td><code>column.width</code></td><td>number</td><td>equal shares</td><td>Scaled so the section’s widths add up to 100; each is at least 10.</td></tr>
         <tr><td><code>column.style.bgColor</code></td><td><code>#rrggbb</code> or <code>""</code></td><td><code>""</code></td><td>A soft box behind the column (padded, rounded).</td></tr>
         <tr><td><code>block.type</code></td><td>a block type</td><td><strong>required</strong></td><td>Unknown types are removed. <code>site-title</code> and <code>menu</code> only in the header and footer.</td></tr>
         <tr><td><code>block.colSpan</code></td><td>1–12</td><td><code>12</code></td><td>Width inside the column. Blocks fill a row, then wrap. See <a href="layout.html#grid">the grid</a>.</td></tr>
+        <tr><td><code>block.className</code></td><td>up to 3 classes</td><td><code>""</code></td><td>Extra classes on the block, as for sections.</td></tr>
         <tr><td><code>block.data</code></td><td>object</td><td>the type’s defaults</td><td>See <a href="blocks.html">Block types</a>.</td></tr>
       </table></div>
 
@@ -164,8 +248,11 @@ BLOCK = {
       </table></div>
       <p>Paths are always written from the site root, also inside blog posts: Pebble adds the <code>../</code> when it builds pages in <code>blog/</code>.</p>
 
+      <h2 id="upgrading">Upgrading from version 5</h2>
+      <p>Version 5 files open as they are and are upgraded: <code>typography.customFont</code> becomes the first entry of <code>typography.customFonts</code>; every new field gets its default. Pebble writes <code>"version": 6</code> the next time it saves. The full list of new fields, with JSON examples, is in <a href="CHANGELOG-features.md">CHANGELOG-features.md</a>.</p>
+
       <h2 id="example">A complete example</h2>
-      <p>The <a href="starters.html">starter files</a> are complete, valid examples. The practice website’s file is a larger one: <a href="../example-site/site.json">example-site/site.json</a>.</p>
+      <p>The <a href="starters.html">starter files</a> are complete, valid examples; <a href="examples/stories.json">stories.json</a> uses every version 6 feature. The practice website’s file is a larger one: <a href="../example-site/site.json">example-site/site.json</a>.</p>
 
       <nav class="pager" data-pager></nav>
     </main>

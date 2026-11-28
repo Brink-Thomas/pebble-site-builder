@@ -31,10 +31,15 @@
         <tr><td><a href="#button"><code>button</code></a></td><td>Button</td><td>A link that looks like a button</td><td>anywhere</td></tr>
         <tr><td><a href="#blog-feed"><code>blog-feed</code></a></td><td>Blog posts</td><td>The latest posts, as cards</td><td>pages and posts</td></tr>
         <tr><td><a href="#embed"><code>embed</code></a></td><td>Embed code</td><td>Maps, videos, forms (raw HTML)</td><td>anywhere</td></tr>
+        <tr><td><a href="#spacer"><code>spacer</code></a></td><td>Spacer</td><td>Empty space</td><td>anywhere</td></tr>
+        <tr><td><a href="#breadcrumb"><code>breadcrumb</code></a></td><td>Breadcrumb</td><td>Home » parent » this page</td><td>anywhere</td></tr>
+        <tr><td><a href="#search"><code>search</code></a></td><td>Search</td><td>A search icon or box, or the results</td><td>anywhere</td></tr>
+        <tr><td><a href="#form"><code>form</code></a></td><td>Form</td><td>A contact form (via a form service or e-mail)</td><td>anywhere</td></tr>
+        <tr><td><a href="#social"><code>social</code></a></td><td>Social links</td><td>Follow-me or share buttons</td><td>anywhere</td></tr>
         <tr><td><a href="#site-title"><code>site-title</code></a></td><td>Website name &amp; logo</td><td>The name/logo, linked to the homepage</td><td>header, footer</td></tr>
         <tr><td><a href="#menu"><code>menu</code></a></td><td>Site menu</td><td>Links to the pages in the menu</td><td>header, footer</td></tr>
       </table></div>
-      <p>Every block is published as an element with the classes <code>block block-&lt;type&gt;</code>, plus <code>style="grid-column:span N"</code> when <code>colSpan</code> is less than 12.</p>
+      <p>Every block is published as an element with the classes <code>block block-&lt;type&gt;</code>, plus <code>style="grid-column:span N"</code> when <code>colSpan</code> is less than 12, plus the block’s own <code>className</code> (up to 3 classes). Exact names and allowed values of everything new in version 6: <a href="CHANGELOG-features.md">CHANGELOG-features.md</a>.</p>
 
       <h2 id="text">text</h2>
       <div class="table-wrap"><table>
@@ -56,8 +61,11 @@
         <tr><td><code>&lt;a href="…"&gt;</code></td><td>Only a safe <code>href</code> (page file, <code>https://</code>, <code>mailto:</code>, <code>tel:</code>, <code>#</code>). External links get <code>rel="noopener"</code>.</td></tr>
         <tr><td><code>class="align-center|align-right|align-justify"</code></td><td>On <code>p</code>, <code>h1</code>–<code>h3</code>, <code>li</code>, <code>blockquote</code>.</td></tr>
         <tr><td><code>&lt;mark class="hl-yellow|hl-green|hl-blue|hl-pink|hl-orange"&gt;</code></td><td>Highlighted words.</td></tr>
+        <tr><td><code>&lt;span class="text-primary|text-secondary|text-muted"&gt;</code></td><td>Coloured words in the theme’s main colour, second colour or grey (toolbar: Text color).</td></tr>
+        <tr><td><code>&lt;sup&gt;</code> <code>&lt;sub&gt;</code></td><td>Raised and lowered text (76<sup>ste</sup>).</td></tr>
+        <tr><td><code>&lt;p&gt;&lt;br&gt;&lt;/p&gt;</code></td><td>An empty line, kept (for poems).</td></tr>
       </table></div>
-      <p>Everything else is removed, but its text is kept: <code>&lt;span&gt;</code>, <code>style</code>, <code>id</code>, other classes, <code>&lt;img&gt;</code> (use an image block), <code>&lt;script&gt;</code> and <code>&lt;iframe&gt;</code> (removed with their content; use an embed block).</p>
+      <p>Everything else is removed, but its text is kept: other <code>&lt;span&gt;</code>s, <code>style</code>, <code>id</code>, other classes, <code>&lt;img&gt;</code> (use an image block), <code>&lt;script&gt;</code> and <code>&lt;iframe&gt;</code> (removed with their content; use an embed block).</p>
 
       <h2 id="image">image</h2>
       <div class="table-wrap"><table>
@@ -68,6 +76,9 @@
         <tr><td><code>href</code></td><td><code>""</code></td><td>Makes the photo a link.</td></tr>
         <tr><td><code>radius</code></td><td><code>""</code></td><td><code>""</code> = the website’s roundness, or 0–40 px for this photo.</td></tr>
         <tr><td><code>ratio</code></td><td><code>"auto"</code></td><td><code>auto</code> (the photo’s own shape), <code>16/9</code>, <code>4/3</code>, <code>1/1</code>, <code>3/4</code>. A fixed shape crops the photo to fill it.</td></tr>
+        <tr><td><code>maxWidth</code></td><td><code>0</code></td><td>0 = the block’s full width, or 40–2000 px.</td></tr>
+        <tr><td><code>align</code></td><td><code>"center"</code></td><td><code>left</code>, <code>center</code>, <code>right</code>: where a narrower photo sits.</td></tr>
+        <tr><td><code>lightbox</code></td><td><code>false</code></td><td>Click to enlarge, without JavaScript (<code>:target</code>). Ignored when <code>href</code> is set.</td></tr>
       </table></div>
 <pre><code>{ "type": "image", "colSpan": 6, "data": { "src": "assets/images/shop.jpg", "alt": "Our shop front", "caption": "Maple Street, since 1998", "ratio": "4/3" } }</code></pre>
 <pre><code>&lt;figure class="block block-image block-image--cropped" style="grid-column:span 6;--ratio:4/3"&gt;
@@ -84,6 +95,9 @@
         <tr><td><code>linkLabel</code></td><td><code>"Read more"</code></td><td>The link’s text (max 60).</td></tr>
         <tr><td><code>bg</code>, <code>textColor</code></td><td><code>""</code></td><td><code>#rrggbb</code>. Default: white card, normal text.</td></tr>
         <tr><td><code>border</code></td><td><code>"accent"</code></td><td><code>accent</code> (a line in the second colour on top), <code>outline</code>, <code>shadow</code>, <code>none</code>.</td></tr>
+        <tr><td><code>layout</code></td><td><code>"stacked"</code></td><td><code>stacked</code> (photo above the text) or <code>overlay</code> (text on the photo, a tile).</td></tr>
+        <tr><td><code>ratio</code></td><td><code>""</code></td><td>Photo shape: <code>""</code>, <code>16/10</code>, <code>3/2</code>, <code>4/3</code>, <code>1/1</code>, <code>16/9</code>, <code>3/4</code>.</td></tr>
+        <tr><td><code>linkWholeCard</code></td><td><code>false</code></td><td>With <code>href</code>: the whole card is clickable.</td></tr>
       </table></div>
 <pre><code>{ "type": "card", "colSpan": 4, "data": { "title": "Sourdough", "html": "&lt;p&gt;48-hour country loaf.&lt;/p&gt;", "href": "bread.html", "linkLabel": "See all bread" } }</code></pre>
 <pre><code>&lt;article class="block block-card" style="grid-column:span 4"&gt;
@@ -106,7 +120,15 @@
       <h2 id="blog-feed">blog-feed</h2>
       <div class="table-wrap"><table>
         <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
-        <tr><td><code>limit</code></td><td><code>6</code></td><td><code>3</code>, <code>6</code>, <code>12</code> or <code>0</code> (all posts).</td></tr>
+        <tr><td><code>limit</code></td><td><code>6</code></td><td>0–100 (0 = all posts).</td></tr>
+        <tr><td><code>perPage</code></td><td><code>0</code></td><td>0–50. On a page: makes <code>&lt;page&gt;-page-2.html</code>, <code>-page-3.html</code>… with page numbers (<a href="output.html#paging">paging</a>).</td></tr>
+        <tr><td><code>category</code></td><td><code>""</code></td><td>A slug from <code>settings.categories</code>: only those posts.</td></tr>
+        <tr><td><code>layout</code></td><td><code>"grid"</code></td><td><code>grid</code>, <code>list</code> (photo on the right), <code>tiles</code> (title on a square photo).</td></tr>
+        <tr><td><code>groupBy</code></td><td><code>"none"</code></td><td><code>none</code>, <code>month</code>, <code>year</code>: headings between the posts.</td></tr>
+        <tr><td><code>imageRatio</code></td><td><code>""</code></td><td>As <code>card.ratio</code>.</td></tr>
+        <tr><td><code>showImage</code>, <code>showDate</code>, <code>showExcerpt</code></td><td><code>true</code></td><td></td></tr>
+        <tr><td><code>showCategory</code>, <code>showReadMore</code></td><td><code>false</code></td><td></td></tr>
+        <tr><td><code>readMoreLabel</code></td><td><code>""</code></td><td>Max 40; empty = <code>labels.readMore</code>.</td></tr>
       </table></div>
       <p>Lists the posts newest first, each as a card with its cover photo, date, title and excerpt. It updates on every save, so a new post appears on every page with a feed. Without posts it shows “No blog posts yet.”</p>
 <pre><code>{ "type": "blog-feed", "colSpan": 12, "data": { "limit": 0 } }</code></pre>
@@ -119,7 +141,7 @@
       <h2 id="embed">embed</h2>
       <div class="table-wrap"><table>
         <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
-        <tr><td><code>code</code></td><td><code>""</code></td><td>Raw HTML, max 20 000 characters, published exactly as written.</td></tr>
+        <tr><td><code>code</code></td><td><code>""</code></td><td>Raw HTML, max 20 000 characters, published exactly as written, except: <code>{{root}}</code> becomes the path to the site root (<code>""</code> or <code>"../"</code>), and on <code>blog/</code> pages relative <code>href</code>/<code>src</code>/<code>action</code> get <code>../</code>. Links starting with <code>/</code> are left alone.</td></tr>
       </table></div>
       <p>The escape hatch for anything Pebble doesn’t have: a map, a video, a booking or contact form, a widget. The code is <strong>not</strong> cleaned. It never runs inside the editor (it shows a placeholder) or in the preview; it runs on the published website. Only paste code you trust.</p>
 <pre><code>{ "type": "embed", "colSpan": 12, "data": { "code": "&lt;iframe src=\"https://www.youtube-nocookie.com/embed/VIDEO_ID\" width=\"100%\" height=\"400\" title=\"Video\" allowfullscreen&gt;&lt;/iframe&gt;" } }</code></pre>
@@ -138,12 +160,53 @@
       <div class="table-wrap"><table>
         <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
         <tr><td><code>align</code></td><td><code>"right"</code></td><td><code>left</code>, <code>center</code>, <code>right</code>.</td></tr>
+        <tr><td><code>submenus</code></td><td><code>true</code></td><td>Pages with a <code>parent</code> appear in a drop-down under it (CSS only: hover and keyboard focus).</td></tr>
+        <tr><td><code>links</code></td><td><code>[]</code></td><td>Up to 6 extra items: <code>{ "label", "href", "style": "link" | "button" }</code>.</td></tr>
       </table></div>
       <p>Links to every page with <code>showInNavbar: true</code>, in the order of <code>pages</code>; the current page gets <code>aria-current="page"</code>. On phones (≤ 720 px) the list folds behind a menu button that works without JavaScript (a hidden checkbox and its label). In the footer it stays a plain row of links. Header and footer only.</p>
 <pre><code>{ "type": "menu", "colSpan": 12, "data": { "align": "right" } }</code></pre>
 <pre><code>&lt;nav class="block block-menu block-menu--right" aria-label="Site menu"&gt;
   &lt;input class="site-menu__toggle" type="checkbox" id="site-menu-1" aria-label="Open the menu"&gt;&lt;label class="site-menu__burger" for="site-menu-1" aria-hidden="true"&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/label&gt;&lt;ul class="site-menu"&gt;&lt;li&gt;&lt;a href="index.html" aria-current="page"&gt;Home&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="contact.html"&gt;Visit us&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
 &lt;/nav&gt;</code></pre>
+
+      <h2 id="spacer">spacer</h2>
+      <p><code>height</code>: 4–400 px (default 40).</p>
+<pre><code>{ "type": "spacer", "data": { "height": 60 } }</code></pre>
+
+      <h2 id="breadcrumb">breadcrumb</h2>
+      <p>No fields. Shows Home » parent page » this page; on a post: Home » its category’s page (else the blog page) » the post. Posts can get one automatically with <code>settings.blog.breadcrumb</code>.</p>
+<pre><code>&lt;nav class="block block-breadcrumb" aria-label="You are here"&gt;&lt;ol class="breadcrumb"&gt;&lt;li&gt;&lt;a href="index.html"&gt;Home&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;span aria-current="page"&gt;Contact&lt;/span&gt;&lt;/li&gt;&lt;/ol&gt;&lt;/nav&gt;</code></pre>
+
+      <h2 id="search">search</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>mode</code></td><td><code>"icon"</code></td><td><code>icon</code> (a magnifier that opens a box, for the header), <code>box</code>, <code>results</code>.</td></tr>
+        <tr><td><code>placeholder</code></td><td><code>""</code></td><td>Max 60; empty = <code>labels.searchPlaceholder</code>.</td></tr>
+      </table></div>
+      <p>Make one page with a <code>results</code> search block; every icon and box sends <code>?q=…</code> there. Without JavaScript the results page lists all posts; with it, <code>pebble.js</code> shows the matches from <code>search-index.json</code>. Without a results page, icons and boxes show nothing.</p>
+
+      <h2 id="form">form</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>action</code></td><td><code>""</code></td><td>The <code>https://</code> address of a form service (Formspree, Web3Forms…). Adds a spam trap <code>_gotcha</code> and <code>_subject</code>.</td></tr>
+        <tr><td><code>email</code></td><td><code>""</code></td><td>Without <code>action</code>: the form opens the visitor’s mail program (<code>mailto:</code>). With neither, the button is disabled.</td></tr>
+        <tr><td><code>subject</code></td><td><code>""</code></td><td>Max 120.</td></tr>
+        <tr><td><code>fields</code></td><td>name, email, message</td><td>Up to 20 <code>{ "type": text|email|tel|textarea|checkbox, "name", "label", "required", "placeholder" }</code>; <code>name</code> matches <code>^[A-Za-z][A-Za-z0-9_-]{0,40}$</code>.</td></tr>
+        <tr><td><code>submitLabel</code></td><td><code>""</code></td><td>Empty = <code>labels.send</code>.</td></tr>
+        <tr><td><code>labelPosition</code></td><td><code>"top"</code></td><td><code>top</code> or <code>left</code>.</td></tr>
+        <tr><td><code>hidden</code></td><td><code>[]</code></td><td>Up to 5 <code>{ "name", "value" }</code>, e.g. Web3Forms’ <code>access_key</code>.</td></tr>
+      </table></div>
+
+      <h2 id="social">social</h2>
+      <div class="table-wrap"><table>
+        <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
+        <tr><td><code>mode</code></td><td><code>"follow"</code></td><td><code>follow</code> (links to your pages) or <code>share</code> (share this page; needs <code>settings.siteUrl</code>).</td></tr>
+        <tr><td><code>links</code></td><td><code>[]</code></td><td>Up to 12 <code>{ "network", "url" }</code>; networks: facebook, instagram, x, linkedin, youtube, tiktok, pinterest, mastodon, whatsapp, email, rss, website.</td></tr>
+        <tr><td><code>networks</code></td><td>all five</td><td>Share on: facebook, x, linkedin, whatsapp, email.</td></tr>
+        <tr><td><code>align</code></td><td><code>"left"</code></td><td><code>left</code>, <code>center</code>, <code>right</code>.</td></tr>
+        <tr><td><code>label</code></td><td><code>""</code></td><td>Text before the icons, max 60.</td></tr>
+      </table></div>
+      <p>Icons are inline SVG; nothing loads from other websites.</p>
 
       <nav class="pager" data-pager></nav>
     </main>

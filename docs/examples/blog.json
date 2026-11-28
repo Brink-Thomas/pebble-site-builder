@@ -1,6 +1,6 @@
 {
   "generator": "Pebble",
-  "version": 5,
+  "version": 6,
   "settings": {
     "siteName": "Notes from the Allotment",
     "theme": { "primaryColor": "#2f6f4f", "secondaryColor": "#c9822b", "fontFamily": "lora", "borderRadius": 8, "blockSpacing": 18 },

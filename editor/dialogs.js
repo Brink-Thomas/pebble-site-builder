@@ -5,7 +5,7 @@
 
 import { html, useRef, useEffect, useLayoutEffect, useState, useMemo, D, S, C, cx, Icon, IconButton, isRepoPath } from './lib.js';
 import { store, setUi, updateSettings, createPage, createPost, flushNow, openDoc, toast } from './store.js';
-import { Img, openMedia } from './fields.js';
+import { Img, openMedia, Field } from './fields.js';
 import { uploadPhoto, reportPhotoError, fetchImageLibrary, resolveImageUrl, dashboardUrl } from './sync.js';
 
 /** A native <dialog>, opened as a modal while `open` is true. */
@@ -39,12 +39,26 @@ const WEIGHT_NAMES = { 300: 'Light', 400: 'Normal', 500: 'Medium', 600: 'Semi-bo
 
 function FontOptions({ inherit }) {
   const s = store.site.settings;
-  const custom = s.typography.customFont;
-  const siteLabel = s.theme.fontFamily === 'custom' && custom ? custom.name : (D.FONTS[s.theme.fontFamily] || D.FONTS.classic).label;
+  const own = s.typography.customFonts || [];
+  const ownName = (key) => { const i = D.CUSTOM_FONT_KEYS.indexOf(key); return i >= 0 && own[i] ? own[i].name : ''; };
+  const siteLabel = ownName(s.theme.fontFamily) || (D.FONTS[s.theme.fontFamily] || D.FONTS.classic).label;
   return html`${inherit ? html`<option value="">Website font (${siteLabel})</option>` : null}
     ${Object.entries(D.FONTS).map(([k, f]) => html`<option value=${k}>${f.label}</option>`)}
-    ${custom ? html`<option value="custom">${custom.name} (your own font)</option>` : null}`;
+    ${own.map((f, i) => html`<option value=${D.CUSTOM_FONT_KEYS[i]}>${f.name} (your own font)</option>`)}`;
 }
+
+/** A text box that saves when you leave it (for values only valid once complete). */
+function LazyInput({ id, value, placeholder, onSave, maxLength }) {
+  return html`<input class="settings-input" id=${id} type="text" spellcheck="false" maxLength=${maxLength} placeholder=${placeholder || ''} value=${value || ''}
+    onChange=${(e) => onSave(e.target.value.trim())} onKeyDown=${(e) => { if (e.key === 'Enter') e.target.blur(); }} />`;
+}
+
+const LABEL_NAMES = {
+  readMore: '“Read more” link', noPosts: 'No posts yet', home: 'Home (in the breadcrumb)', previous: 'Previous', next: 'Next', page: 'Page',
+  pagination: 'Page numbers (for screen readers)', search: 'Search', searchPlaceholder: 'Text in the empty search box', searchButton: 'Search button',
+  searchNoResults: 'Nothing found', searchResults: 'Results heading ({n} = number, {q} = search words)', allPosts: 'All posts', comments: 'Comments',
+  at: 'Between date and time (“at”)', backToTop: 'Back to top', send: 'Send button', menu: 'Menu button', share: 'Share', breadcrumb: 'Breadcrumb (for screen readers)',
+};
 
 function Range({ value, min, max, step = 1, unit = '', onInput, label }) {
   return html`<div class="settings-rangerow">
@@ -77,19 +91,36 @@ function SiteSettings() {
   const setBranding = (patch, key) => set((st) => { st.branding = { ...st.branding, ...patch }; }, key);
   const setStyle = (k, patch, key) => set((st) => { st.typography = { ...st.typography, styles: { ...st.typography.styles, [k]: { ...st.typography.styles[k], ...patch } } }; }, key);
 
+  const own = ty.customFonts || [];
   const useCustomFont = () => {
     const parsed = D.parseCustomFont(fontInput);
     if (!parsed) { setFontError('Pebble couldn’t find a Google font in that. Paste a font name (like “Dancing Script”) or the link from fonts.google.com.'); return; }
+    if (own.length >= D.CUSTOM_FONT_KEYS.length) { setFontError('You can use up to three fonts of your own. Remove one first.'); return; }
     setFontError('');
-    set((st) => { st.typography = { ...st.typography, customFont: parsed }; st.theme = { ...st.theme, fontFamily: 'custom' }; });
+    const key = D.CUSTOM_FONT_KEYS[own.length];
+    set((st) => {
+      st.typography = { ...st.typography, customFonts: [...(st.typography.customFonts || []), parsed] };
+      if (!own.length) st.theme = { ...st.theme, fontFamily: key };
+    });
     setFontInput('');
   };
-  const clearCustomFont = () => set((st) => {
+  // Removing font i shifts the later ones up a key (custom2 -> custom ...), so styles follow their font.
+  const removeCustomFont = (i) => set((st) => {
+    const keys = D.CUSTOM_FONT_KEYS;
+    const remap = (k) => { const j = keys.indexOf(k); return j < 0 ? k : j === i ? null : j > i ? keys[j - 1] : k; };
     const styles = {};
-    for (const [k, v] of Object.entries(st.typography.styles)) styles[k] = v.font === 'custom' ? { ...v, font: '' } : v;
-    st.typography = { styles, customFont: null };
-    if (st.theme.fontFamily === 'custom') st.theme = { ...st.theme, fontFamily: 'classic' };
+    for (const [k, v] of Object.entries(st.typography.styles)) { const m = remap(v.font); styles[k] = { ...v, font: m == null ? '' : m }; }
+    st.typography = { ...st.typography, styles, customFonts: (st.typography.customFonts || []).filter((_, j) => j !== i) };
+    const site = remap(st.theme.fontFamily);
+    st.theme = { ...st.theme, fontFamily: site == null ? 'classic' : site };
   });
+  const setBlog = (patch, key) => set((st) => { st.blog = { ...st.blog, ...patch }; }, key);
+  const setComments = (patch, key) => set((st) => { st.comments = { ...st.comments, ...patch }; }, key);
+  const setLabel = (k, v) => set((st) => { st.labels = { ...st.labels, [k]: v }; });
+  const defaults = D.labelsFor(s.language, {});
+  const known = Object.prototype.hasOwnProperty.call(D.LANGUAGES, D.baseLanguage(s.language));
+  const blog = s.blog;
+  const cm = s.comments;
   const uploadCss = async (e) => {
     const file = e.target.files[0];
     e.target.value = '';
@@ -110,6 +141,25 @@ function SiteSettings() {
       <section class="settings-section">
         <label class="settings-label" for="set-site-name">Website name</label>
         <input class="settings-input" id="set-site-name" type="text" maxLength="80" value=${s.siteName} onInput=${(e) => set((st) => { st.siteName = e.target.value; }, 'name')} />
+      </section>
+
+      <section class="settings-section">
+        <label class="settings-label" for="set-site-url">Website address <small>needed for share buttons and search engines</small></label>
+        <${LazyInput} id="set-site-url" value=${s.siteUrl} placeholder="https://www.example.com/" onSave=${(v) => set((st) => { st.siteUrl = v; })} />
+        ${s.siteUrl ? null : html`<p class="settings-help">The full address people type to visit your website, starting with https://.</p>`}
+      </section>
+
+      <section class="settings-section">
+        <label class="settings-label" for="set-lang">Language <small>dates, buttons and words Pebble adds</small></label>
+        <select class="settings-input" id="set-lang" value=${known ? D.baseLanguage(s.language) : 'other'} onChange=${(e) => set((st) => { st.language = e.target.value === 'other' ? (known ? 'en' : st.language) : e.target.value; })}>
+          ${Object.entries(D.LANGUAGES).map(([k, n]) => html`<option value=${k}>${n}</option>`)}
+          <option value="other">Another language…</option>
+        </select>
+        ${known ? null : html`<p class="settings-help">Language code <${LazyInput} value=${s.language} placeholder="e.g. it or pt-BR" maxLength="5" onSave=${(v) => set((st) => { st.language = v; })} /> Words Pebble adds are in English: change them under Advanced → Words.</p>`}
+        <label class="settings-sublabel" for="set-datefmt">How dates look</label>
+        <select class="settings-input" id="set-datefmt" value=${s.dateFormat} onChange=${(e) => set((st) => { st.dateFormat = e.target.value; })}>
+          ${D.DATE_STYLES.map((k) => html`<option value=${k}>${D.formatDate('2026-07-14', s.language, k)}</option>`)}
+        </select>
       </section>
 
       <section class="settings-section">
@@ -135,17 +185,19 @@ function SiteSettings() {
 
       <section class="settings-section">
         <label class="settings-label" for="set-font">Website font <small>used by every text style set to “Website font”</small></label>
-        <select class="settings-input" id="set-font" value=${t.fontFamily === 'custom' && !ty.customFont ? 'classic' : t.fontFamily} onChange=${(e) => setTheme({ fontFamily: e.target.value })}><${FontOptions} /></select>
+        <select class="settings-input" id="set-font" value=${t.fontFamily} onChange=${(e) => setTheme({ fontFamily: e.target.value })}><${FontOptions} /></select>
         <div class="custom-font">
-          <label class="settings-sublabel" for="set-custom-font">Use a custom font</label>
-          <p class="settings-help">Found a font on fonts.google.com? Paste its name or link here.</p>
+          <label class="settings-sublabel" for="set-custom-font">Use your own fonts <small>up to three</small></label>
+          <p class="settings-help">Found a font on fonts.google.com? Paste its name or link here. A link keeps the weights you picked there.</p>
+          ${own.length ? html`<ul class="custom-font__list">${own.map((f, i) => html`<li class="custom-font__item">
+            <span style=${`font-family:'${f.name}', inherit`}>${f.name}</span>
+            <button type="button" class="link-btn link-btn--inline" onClick=${() => removeCustomFont(i)}>Remove</button></li>`)}</ul>` : null}
           <div class="custom-font__row">
             <input class="settings-input" id="set-custom-font" type="text" placeholder="e.g. Dancing Script" autocomplete="off" spellcheck="false" value=${fontInput}
               onInput=${(e) => setFontInput(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter') { e.preventDefault(); useCustomFont(); } }} />
             <button type="button" class="btn btn--secondary btn--small" onClick=${useCustomFont}>Use this font</button>
           </div>
-          <p class=${cx('custom-font__status', { 'is-ok': ty.customFont && !fontError, 'is-error': fontError })} role="status">${fontError || (ty.customFont ? `Using “${ty.customFont.name}”` : '')}</p>
-          ${ty.customFont ? html`<button type="button" class="link-btn link-btn--inline" onClick=${clearCustomFont}>Stop using my own font</button>` : null}
+          ${fontError ? html`<p class="custom-font__status is-error" role="status">${fontError}</p>` : null}
         </div>
       </section>
 
@@ -180,6 +232,58 @@ function SiteSettings() {
         <${Range} label="Spacing" value=${t.blockSpacing} min="8" max="40" step="2" unit=" px" onInput=${(v) => setTheme({ blockSpacing: v }, 'spacing')} />
         <div class="range-labels"><span>Snug</span><span>Airy</span></div>
       </section>
+      <section class="settings-section">
+        <div class="settings-labelrow"><span class="settings-label">Page width</span></div>
+        <${Range} label="Page width" value=${t.pageWidth} min="720" max="1600" step="20" unit=" px" onInput=${(v) => setTheme({ pageWidth: v }, 'width')} />
+        <div class="range-labels"><span>Narrow</span><span>Wide</span></div>
+      </section>
+
+      <section class="settings-section settings-fields">
+        <span class="settings-label">Blog <small>how posts look</small></span>
+        <${Field} f=${{ type: 'select', label: 'Summaries', options: [['chars', 'The first words of the post'], ['first-paragraph', 'The whole first paragraph']] }} value=${blog.excerptMode} onChange=${(v) => setBlog({ excerptMode: v })} />
+        ${blog.excerptMode === 'chars' ? html`<${Field} f=${{ type: 'number', label: 'Summary length', min: 40, max: 400, step: 10, unit: 'letters' }} value=${blog.excerptLength} onChange=${(v) => setBlog({ excerptLength: v })} />` : null}
+        <${Field} f=${{ type: 'select', label: 'Date on a post', options: [['above', 'Above the title'], ['below', 'Below the title']] }} value=${blog.datePosition} onChange=${(v) => setBlog({ datePosition: v })} />
+        <${Field} f=${{ type: 'text', label: 'Text before the date', placeholder: 'e.g. Published on' }} value=${blog.datePrefix} onChange=${(v) => setBlog({ datePrefix: v }, 'dateprefix')} />
+        <${Field} f=${{ type: 'toggle', text: 'Show the time (when a post has one)' }} value=${blog.showTime} onChange=${(v) => setBlog({ showTime: v })} />
+        <${Field} f=${{ type: 'toggle', text: 'Show the cover photo at the top of a post' }} value=${blog.showCover} onChange=${(v) => setBlog({ showCover: v })} />
+        <${Field} f=${{ type: 'toggle', text: 'Show a breadcrumb (Home » Blog » post)' }} value=${blog.breadcrumb} onChange=${(v) => setBlog({ breadcrumb: v })} />
+        <${Field} f=${{ type: 'toggle', text: 'Show links to the previous and next post' }} value=${blog.prevNext} onChange=${(v) => setBlog({ prevNext: v })} />
+        ${blog.prevNext ? html`<${Field} f=${{ type: 'select', label: 'Previous / next within', options: [['all', 'All posts'], ['category', 'The same category']] }} value=${blog.prevNextScope} onChange=${(v) => setBlog({ prevNextScope: v })} />` : null}
+      </section>
+
+      <section class="settings-section settings-fields">
+        <span class="settings-label">Blog categories <small>e.g. Travel, Poems</small></span>
+        <${Field} f=${{ type: 'list', addLabel: 'Add a category', max: 50,
+          item: [{ key: 'name', label: 'Name' }, { key: 'page', label: 'Its page', type: 'select', options: () => [['', 'No page'], ...store.site.pages.map((pg) => [pg.file, pg.title])] }],
+          newItem: () => ({ name: '', slug: '', page: '' }),
+          toValue: (rows) => rows.map((r) => ({ ...r, slug: r.slug || D.slugify(r.name || '', '') })),
+          help: 'Give a post its category in the panel on the right. A blog feed can show one category; its page is where the breadcrumb and menu point.' }}
+          value=${s.categories} onChange=${(v) => set((st) => { st.categories = v; })} />
+      </section>
+
+      <section class="settings-section settings-fields">
+        <span class="settings-label">Comments <small>old ones are kept in site.json</small></span>
+        <${Field} f=${{ type: 'select', label: 'New comments', options: [['none', 'Off (only show the saved comments)'], ['giscus', 'With giscus (GitHub Discussions)']] }} value=${cm.provider} onChange=${(v) => setComments({ provider: v })} />
+        ${cm.provider === 'giscus' ? html`
+          <p class="insp-note">Set up giscus at giscus.app, then copy the four values it shows (data-repo, data-repo-id, data-category, data-category-id).</p>
+          <${Field} f=${{ type: 'text', lazy: true, label: 'Repository', placeholder: 'owner/name' }} value=${cm.repo} onChange=${(v) => setComments({ repo: v })} />
+          <${Field} f=${{ type: 'text', lazy: true, label: 'Repository id', placeholder: 'R_…' }} value=${cm.repoId} onChange=${(v) => setComments({ repoId: v })} />
+          <${Field} f=${{ type: 'text', lazy: true, label: 'Discussion category', placeholder: 'Comments' }} value=${cm.category} onChange=${(v) => setComments({ category: v })} />
+          <${Field} f=${{ type: 'text', lazy: true, label: 'Category id', placeholder: 'DIC_…' }} value=${cm.categoryId} onChange=${(v) => setComments({ categoryId: v })} />
+          <${Field} f=${{ type: 'select', label: 'Colors', options: [['light', 'Light'], ['dark', 'Dark'], ['preferred_color_scheme', 'Follow the visitor’s device']] }} value=${cm.theme} onChange=${(v) => setComments({ theme: v })} />
+          <${Field} f=${{ type: 'toggle', text: 'Allow reactions (👍 ❤️ …)' }} value=${cm.reactions} onChange=${(v) => setComments({ reactions: v })} />
+          ${cm.repo && cm.repoId && cm.category && cm.categoryId ? null : html`<p class="insp-help">Comments stay off until all four values are filled in.</p>`}` : null}
+      </section>
+
+      <section class="settings-section settings-fields">
+        <${Field} f=${{ type: 'toggle', text: 'Show a “Back to top” link in the footer' }} value=${s.backToTop} onChange=${(v) => set((st) => { st.backToTop = v; })} />
+      </section>
+
+      <details class="settings-advanced">
+        <summary>Words Pebble adds</summary>
+        <p class="settings-help">Leave a box empty to use the default for your language.</p>
+        <div class="settings-fields">${D.LABEL_KEYS.map((k) => html`<${Field} key=${k} f=${{ type: 'text', label: LABEL_NAMES[k] || k, placeholder: defaults[k] }} value=${(s.labels || {})[k] || ''} onChange=${(v) => setLabel(k, v)} />`)}</div>
+      </details>
 
       <details class="settings-advanced">
         <summary>Advanced</summary>

@@ -156,7 +156,7 @@ function PageList({ inMenu }) {
     ${pages.map((p) => {
       const isBlog = p.file === blog;
       return html`<li key=${p.file} data-file=${p.file} draggable="true"
-          class=${cx('page-entry', { 'is-dragging': dragging && store.ui.drag.file === p.file, 'drop-before': dragging && drop && drop.before === p.file })}
+          class=${cx('page-entry', { 'page-entry--child': !!p.parent, 'is-dragging': dragging && store.ui.drag.file === p.file, 'drop-before': dragging && drop && drop.before === p.file })}
           onDragStart=${(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', p.file); requestAnimationFrame(() => setUi({ drag: { kind: 'page', file: p.file } })); }}
           onDragEnd=${() => setUi({ drag: null, drop: null })}>
         <span class="page-grip"><${Icon} name="grip-vertical" /></span>
@@ -269,6 +269,13 @@ function SectionInspector({ hit }) {
       <${Field} f=${{ type: 'color', label: 'Color over the photo' }} value=${st.overlayColor} onChange=${(v) => set({ overlayColor: v || '#000000' })} />
       <${Field} f=${{ type: 'range', label: 'Strength of the color', min: 0, max: 90, step: 5, unit: ' %' }} value=${st.overlayOpacity} onChange=${(v) => set({ overlayOpacity: v }, { coalesce: `overlay:${section.id}` })} />` : null}
     <${Field} f=${{ type: 'select', label: 'Text color', options: [['dark', 'Dark text (for light backgrounds)'], ['light', 'Light text (for dark backgrounds or photos)']] }} value=${st.tone} onChange=${(v) => set({ tone: v })} />
+    ${st.bgImage ? html`<${Field} f=${{ type: 'select', label: 'Keep this part of the photo in view', options: [['center', 'The middle'], ['top', 'The top'], ['bottom', 'The bottom'], ['left', 'The left'], ['right', 'The right']] }} value=${st.bgPosition} onChange=${(v) => set({ bgPosition: v })} />` : null}
+    <${Field} f=${{ type: 'number', label: 'Height at least', min: 0, max: 1200, step: 10, unit: 'px', help: '0 = as tall as what’s in it. Handy for a photo banner.' }} value=${st.minHeight} onChange=${(v) => set({ minHeight: v }, { coalesce: `minh:${section.id}` })} />
+    <${Field} f=${{ type: 'select', label: 'Space above and below', options: [['none', 'None'], ['compact', 'A little'], ['normal', 'Normal'], ['large', 'A lot']] }} value=${st.padding} onChange=${(v) => set({ padding: v })} />
+    <details class="insp-advanced"><summary>For website helpers</summary>
+      <${Field} f=${{ type: 'text', lazy: true, label: 'Anchor (id)', placeholder: 'e.g. about-me', help: 'Lets links jump here (page.html#about-me). Lowercase letters, digits and dashes.' }} value=${st.anchor} onChange=${(v) => set({ anchor: v }, { coalesce: `anchor:${section.id}` })} />
+      <${Field} f=${{ type: 'text', lazy: true, label: 'CSS class', placeholder: 'e.g. banner', help: 'Extra class names for theme.css (up to 3).' }} value=${st.className} onChange=${(v) => set({ className: v }, { coalesce: `cls:${section.id}` })} />
+    </details>
     ${isRegion ? null : html`<div class="insp-actions">
       <button type="button" class="btn btn--secondary btn--small" disabled=${index === 0} onClick=${() => moveSectionBy(section.id, -1)}><${Icon} name="arrow-up" /><span>Move up</span></button>
       <button type="button" class="btn btn--secondary btn--small" disabled=${index === doc.sections.length - 1} onClick=${() => moveSectionBy(section.id, 1)}><${Icon} name="arrow-down" /><span>Move down</span></button>
@@ -286,6 +293,10 @@ function BlockInspector({ hit }) {
       value=${block.colSpan || 12} onChange=${(v) => resizeBlock(block.id, v)} />
     ${ed.fields.map((f) => html`<${Field} key=${`${block.id}:${f.key || f.text}`} f=${f} value=${f.key ? block.data[f.key] : undefined}
       onChange=${(v) => updateBlock(block.id, { [f.key]: v }, f.type === 'text' || f.type === 'textarea' || f.type === 'code' || f.type === 'range' ? { coalesce: `field:${block.id}:${f.key}` } : {})} />`)}
+    <details class="insp-advanced"><summary>For website helpers</summary>
+      <${Field} f=${{ type: 'text', lazy: true, label: 'CSS class', placeholder: 'e.g. intro', help: 'Extra class names for theme.css (up to 3).' }} value=${block.className || ''}
+        onChange=${(v) => change((site) => { const h = S.find(site, store.ui.current, block.id); if (h) h.node.className = S.normalizeClassName(v); }, { coalesce: `bcls:${block.id}` })} />
+    </details>
     <button type="button" class="insp-remove" onClick=${() => deleteNode(block.id)}><${Icon} name="trash-2" /><span>Remove this block</span></button>
   </div>`;
 }
@@ -305,6 +316,9 @@ function DocInspector() {
     ${kind === 'page' ? html`
       <${Field} f=${{ type: 'text', label: 'Page name' }} value=${doc.title} onChange=${(v) => v.trim() && renameDoc(file, v)} />
       <p class="insp-note">Web address ends in ${file}</p>
+      ${file !== 'index.html' ? html`<${Field} f=${{ type: 'select', label: 'In the menu, show it under', help: 'A sub-page appears in a drop-down under its page.',
+        options: [['', 'Nothing (a main item)'], ...site.pages.filter((p) => p.file !== file && !p.parent && !site.pages.some((q) => q.parent === file)).map((p) => [p.file, p.title])] }}
+        value=${doc.parent || ''} onChange=${(v) => change(() => { doc.parent = v; })} />` : null}
       <div class="insp-field"><span class="insp-label">Where this page is listed</span>
         <p class="insp-value">${doc.showInNavbar ? 'In the Main Menu (it has a link in your website menu)' : 'In Other Pages (no link in the menu)'}</p>
         <button type="button" class="btn btn--secondary btn--small" onClick=${() => movePage(file, !doc.showInNavbar)}>${doc.showInNavbar ? 'Move to Other Pages' : 'Add to the Main Menu'}</button>
@@ -314,6 +328,9 @@ function DocInspector() {
     ${kind === 'post' ? html`
       <${Field} f=${{ type: 'text', label: 'Post title' }} value=${doc.title} onChange=${(v) => v.trim() && renameDoc(file, v)} />
       <${Field} f=${{ type: 'date', label: 'Date' }} value=${doc.date} onChange=${(v) => D.isDate(v) && setPost({ date: v })} />
+      <${Field} f=${{ type: 'text', lazy: true, label: 'Time (optional)', placeholder: '20:44', help: 'Shown when Site Settings → Blog → “Show the time” is on.' }} value=${doc.time || ''}
+        onChange=${(v) => setPost({ time: D.isTime(v) ? v : '' }, { coalesce: `time:${file}` })} />
+      ${(site.settings.categories || []).length ? html`<${Field} f=${{ type: 'select', label: 'Category', options: [['', 'None'], ...site.settings.categories.map((c) => [c.slug, c.name])] }} value=${doc.category || ''} onChange=${(v) => setPost({ category: v })} />` : null}
       <${Field} f=${{ type: 'photo', label: 'Cover photo', removable: true }} value=${doc.thumbnail} onChange=${(v) => setPost({ thumbnail: D.safeUrl(v, 'image') })} />
       <${Field} f=${{ type: 'textarea', label: 'Short summary', placeholder: 'Leave empty and Pebble uses the first words of your post', help: 'Shown under the post on your blog page.' }}
         value=${doc.excerptAuto ? '' : doc.excerpt} onChange=${(v) => setPost({ excerpt: v.trim().slice(0, 400), excerptAuto: !v.trim() }, { coalesce: `excerpt:${file}` })} />

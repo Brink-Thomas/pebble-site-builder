@@ -32,62 +32,95 @@
       </ol>
 
       <h2 id="prompt">The prompt</h2>
-      <p>For the AI to know every option, you can also attach these pages (or their text): <a href="site-json.html">site.json</a>, <a href="blocks.html">Block types</a> and <a href="layout.html">Layout</a>. The prompt alone is enough for most websites.</p>
+      <p>For the AI to know every option, you can also attach these pages (or their text): <a href="site-json.html">site.json</a>, <a href="blocks.html">Block types</a> and <a href="layout.html">Layout</a>. To update an existing site.json, also attach <a href="CHANGELOG-features.md">CHANGELOG-features.md</a> (every version 6 field with its exact values). The prompt alone is enough for most websites.</p>
 <pre><code>You are writing a website for Pebble, a static website builder. Return ONE file,
 site.json, as valid JSON (no comments, no trailing commas, double quotes only).
 Return only the JSON, nothing else.
 
-FORMAT (Pebble format version 5)
+FORMAT (Pebble format version 6)
 {
   "generator": "Pebble",                  // required, exactly this
-  "version": 5,                           // required
+  "version": 6,                           // required
   "settings": {
     "siteName": "…",                      // max 80 characters
+    "siteUrl": "https://www.example.com/" or "",   // the website's own address (needed for share buttons)
+    "language": "en|nl|de|fr|es" or another code like "it",   // &lt;html lang&gt;, dates, Pebble's own words
+    "dateFormat": "long|short|numeric",
+    "labels": { },                        // optional: own words for readMore, noPosts, home, previous, next, page,
+                                          // pagination, search, searchPlaceholder, searchButton, searchNoResults,
+                                          // searchResults ("{n} results for “{q}”"), allPosts, comments, at,
+                                          // backToTop, send, menu, share, breadcrumb
     "theme": {
       "primaryColor": "#rrggbb",          // buttons, links, current menu item
       "secondaryColor": "#rrggbb",        // dates, card edges, quotes
-      "fontFamily": "classic|modern|playfair|merriweather|lora|roboto|opensans|lato|montserrat|nunito|elegant|friendly|rounded|typewriter",
+      "fontFamily": "classic|modern|playfair|merriweather|lora|roboto|opensans|lato|montserrat|nunito|elegant|friendly|rounded|typewriter|custom|custom2|custom3",
       "borderRadius": 0-40,               // roundness in px
-      "blockSpacing": 4-48                // space between blocks in px
+      "blockSpacing": 4-48,               // space between blocks in px
+      "pageWidth": 720-1600               // content width in px (default 1100)
     },
-    "typography": { "styles": {           // optional; any subset
-      "title|heading|subheading|paragraph|small": { "font": "<fontFamily key or empty>", "size": 10-120, "lineHeight": 0.9-2.6, "weight": 300|400|500|600|700|800|900 }
-    } }
+    "typography": {                       // optional; any subset
+      "styles": { "title|heading|subheading|paragraph|small": { "font": "&lt;font key or empty&gt;", "size": 10-120, "lineHeight": 0.9-2.6, "weight": 300|400|500|600|700|800|900 } },
+      "customFonts": [ { "name": "Raleway" } ]    // up to 3 Google Fonts = font keys custom, custom2, custom3
+    },
+    "blog": { "excerptMode": "chars|first-paragraph", "excerptLength": 40-400, "datePosition": "above|below",
+              "datePrefix": "", "showTime": false, "showCover": true, "breadcrumb": false, "prevNext": false,
+              "prevNextScope": "all|category" },
+    "categories": [ { "slug": "travel", "name": "Travel", "page": "travel.html" or "" } ],
+    "backToTop": false                    // a "Back to top" link in the footer
   },
   "blogPage": "blog.html",                // the page with the blog-feed block, if there are posts
-  "pages": [ { "file": "index.html", "title": "Home", "showInNavbar": true, "sections": [ SECTION, … ] } ],
-  "posts": [ { "file": "blog/<slug>.html", "title": "…", "date": "YYYY-MM-DD", "excerptAuto": true, "sections": [ SECTION ] } ],
+  "pages": [ { "file": "index.html", "title": "Home", "showInNavbar": true, "parent": "" or "&lt;page file&gt;", "sections": [ SECTION, … ] } ],
+  "posts": [ { "file": "blog/&lt;slug&gt;.html", "title": "…", "date": "YYYY-MM-DD", "time": "HH:MM" or "",
+               "category": "&lt;category slug&gt;" or "", "excerptAuto": true, "sections": [ SECTION ] } ],
   "header": { "sections": [ SECTION ] },  // optional (default: website name left, menu right)
   "footer": { "sections": [ SECTION ] }   // optional (default: a copyright line)
 }
 
-SECTION = { "style": { "bgColor": "#rrggbb" or "", "tone": "dark|light", "valign": "top|center|bottom" },
+SECTION = { "style": { "bgColor": "#rrggbb" or "", "tone": "dark|light", "valign": "top|center|bottom",
+                       "minHeight": 0 or 40-1200, "padding": "none|compact|normal|large",
+                       "anchor": "" or "about-us", "className": "" },
             "columns": [ COLUMN, … ] }                       // 1 to 4 columns side by side
-COLUMN  = { "width": <percent>, "style": { "bgColor": "#rrggbb" or "" }, "blocks": [ BLOCK, … ] }
+COLUMN  = { "width": &lt;percent&gt;, "style": { "bgColor": "#rrggbb" or "" }, "blocks": [ BLOCK, … ] }
           // the widths of a section's columns add up to 100 (e.g. 100 | 50+50 | 70+30 | 33+34+33)
-BLOCK   = { "type": "<type>", "colSpan": 1-12, "data": { … } }
+BLOCK   = { "type": "&lt;type&gt;", "colSpan": 1-12, "data": { … } }
           // each column is a 12-column grid: colSpan 12 = full width, 6 = half, 4 = a third.
           // Blocks fill a row left to right, then wrap. Prefer 12, 9, 8, 6, 4, 3.
 
 BLOCK TYPES and their data:
-  text       { "html": "…" }   allowed tags ONLY: h1 h2 h3 p br strong em u ul ol li a blockquote mark
+  text       { "html": "…" }   allowed tags ONLY: h1 h2 h3 p br strong em u sup sub ul ol li a blockquote mark span
              classes allowed: p.text-small; on p/h1/h2/h3/li: align-center, align-right, align-justify;
-             mark: hl-yellow hl-green hl-blue hl-pink hl-orange. No other attributes except a href.
+             mark: hl-yellow hl-green hl-blue hl-pink hl-orange; span: text-primary text-secondary text-muted.
+             No other attributes except a href. "&lt;p&gt;&lt;br&gt;&lt;/p&gt;" is an empty line.
              Use h1 once per page for the main title; h2 for section titles.
-  image      { "src": "assets/images/<file>.jpg" or "https://…", "alt": "…", "caption": "", "href": "", "radius": "", "ratio": "auto|16/9|4/3|1/1|3/4" }
-  card       { "src": "", "title": "…", "html": "<p>…</p>", "href": "", "linkLabel": "Read more", "bg": "", "textColor": "", "border": "accent|outline|shadow|none" }
+  image      { "src": "assets/images/&lt;file&gt;.jpg" or "https://…", "alt": "…", "caption": "", "href": "", "radius": "",
+               "ratio": "auto|16/9|4/3|1/1|3/4", "maxWidth": 0 or 40-2000, "align": "left|center|right", "lightbox": false }
+  card       { "src": "", "title": "…", "html": "&lt;p&gt;…&lt;/p&gt;", "href": "", "linkLabel": "Read more", "bg": "", "textColor": "",
+               "border": "accent|outline|shadow|none", "layout": "stacked|overlay", "ratio": "|16/10|3/2|4/3|1/1|16/9|3/4", "linkWholeCard": false }
   button     { "label": "…", "href": "contact.html" or "https://…", "style": "primary|accent|secondary", "align": "left|center|right" }
-  blog-feed  { "limit": 3|6|12|0 }   (0 = all posts; lists the posts automatically)
-  embed      { "code": "<iframe …></iframe>" }   raw HTML for maps/videos; use sparingly
+  blog-feed  { "limit": 0-100, "perPage": 0-50, "category": "" or "&lt;slug&gt;", "layout": "grid|list|tiles", "groupBy": "none|month|year",
+               "showImage": true, "showDate": true, "showCategory": false, "showExcerpt": true, "showReadMore": false }
+             (limit 0 = all posts; perPage makes page 2, 3… automatically)
+  spacer     { "height": 4-400 }
+  breadcrumb {}                      Home » parent » this page
+  search     { "mode": "icon|box|results" }   make ONE page with mode "results"; put an "icon" in the header
+  form       { "action": "https://formspree.io/f/…" or "", "email": "" or "me@example.com", "subject": "",
+               "fields": [ { "type": "text|email|tel|textarea|checkbox", "name": "name", "label": "Name", "required": true } ],
+               "submitLabel": "" }
+  social     { "mode": "follow|share", "links": [ { "network": "facebook|instagram|x|linkedin|youtube|tiktok|pinterest|mastodon|whatsapp|email|rss|website", "url": "https://…" } ],
+               "networks": ["facebook","x","linkedin","whatsapp","email"], "align": "left|center|right", "label": "" }
+  embed      { "code": "&lt;iframe …&gt;&lt;/iframe&gt;" }   raw HTML for maps/videos; use sparingly; write own links as {{root}}page.html
   site-title {}                      header/footer ONLY: the website name (and logo)
-  menu       { "align": "left|center|right" }   header/footer ONLY: links to pages with showInNavbar true
+  menu       { "align": "left|center|right", "submenus": true, "links": [ { "label": "…", "href": "…", "style": "link|button" } ] }
+             header/footer ONLY: links to pages with showInNavbar true; pages with "parent" go in a drop-down
 
 RULES
 - One page must have "file": "index.html" (the homepage).
-- Page files: lowercase letters, digits and dashes + ".html" (e.g. "about-us.html"). Posts: "blog/<same>".
+- Page files: lowercase letters, digits and dashes + ".html" (e.g. "about-us.html"). Posts: "blog/&lt;same&gt;".
+  Never end a page file in "-page-&lt;number&gt;.html" (reserved for page 2, 3… of blog lists).
 - Links between pages use the file name ("about.html", "blog/first-post.html").
 - Colours are 6-digit hex ("#2f6f4f"). Use "tone": "light" on sections with a dark bgColor.
-- Don't invent fields or block types; anything unknown is deleted.
+- Set "language" to the language of the brief.
+- Don't invent fields or block types; anything unknown is deleted. Don't write ids.
 - Don't use photos unless I give you their paths; leave "src" empty instead.
 - Write real, specific text for the website (no lorem ipsum), in the language of the brief.
 

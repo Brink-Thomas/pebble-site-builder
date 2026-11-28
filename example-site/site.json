@@ -1,14 +1,19 @@
 {
   "generator": "Pebble",
-  "version": 5,
+  "version": 6,
   "settings": {
     "siteName": "My Garden Diary",
+    "siteUrl": "",
+    "language": "en",
+    "dateFormat": "long",
+    "labels": {},
     "theme": {
       "primaryColor": "#b85c38",
       "secondaryColor": "#6b8b4f",
       "fontFamily": "classic",
       "borderRadius": 14,
-      "blockSpacing": 16
+      "blockSpacing": 16,
+      "pageWidth": 1100
     },
     "typography": {
       "styles": {
@@ -47,7 +52,8 @@
           "lineHeight": 1.5,
           "weight": 400
         }
-      }
+      },
+      "customFonts": []
     },
     "branding": {
       "logo": "",
@@ -61,6 +67,29 @@
       "position": "below",
       "size": "medium"
     },
+    "blog": {
+      "excerptMode": "chars",
+      "excerptLength": 160,
+      "datePosition": "above",
+      "datePrefix": "",
+      "showTime": false,
+      "showCover": true,
+      "breadcrumb": false,
+      "prevNext": false,
+      "prevNextScope": "all"
+    },
+    "categories": [],
+    "comments": {
+      "provider": "none",
+      "repo": "",
+      "repoId": "",
+      "category": "",
+      "categoryId": "",
+      "mapping": "pathname",
+      "reactions": true,
+      "theme": "light"
+    },
+    "backToTop": false,
     "customCss": ""
   },
   "blogPage": "blog.html",
@@ -70,6 +99,7 @@
       "file": "index.html",
       "title": "Home",
       "showInNavbar": true,
+      "parent": "",
       "sections": [
         {
           "id": "s_elde056h",
@@ -79,7 +109,12 @@
             "overlayColor": "#000000",
             "overlayOpacity": 0,
             "tone": "dark",
-            "valign": "top"
+            "valign": "top",
+            "bgPosition": "center",
+            "minHeight": 0,
+            "padding": "normal",
+            "anchor": "",
+            "className": ""
           },
           "columns": [
             {
@@ -93,6 +128,7 @@
                   "id": "b_tbraqn1k",
                   "type": "text",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "html": "<h2>Welcome to my garden diary</h2><p>Hello, and thank you for stopping by! This is where I write about my little vegetable patch, my roses, and everything I learn along the way.</p>"
                   }
@@ -109,7 +145,12 @@
             "overlayColor": "#000000",
             "overlayOpacity": 0,
             "tone": "dark",
-            "valign": "top"
+            "valign": "top",
+            "bgPosition": "center",
+            "minHeight": 0,
+            "padding": "normal",
+            "anchor": "",
+            "className": ""
           },
           "columns": [
             {
@@ -123,13 +164,17 @@
                   "id": "b_yg2wpfr2",
                   "type": "image",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "src": "assets/images/garden-sunset.svg",
                     "caption": "The garden at sunset",
                     "alt": "",
                     "href": "",
                     "radius": "",
-                    "ratio": "auto"
+                    "ratio": "auto",
+                    "maxWidth": 0,
+                    "align": "center",
+                    "lightbox": false
                   }
                 }
               ]
@@ -145,6 +190,7 @@
                   "id": "b_fmylr211",
                   "type": "text",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "html": "<h3>What I grow</h3><p>I'm not an expert — just curious and happy to share what works (and what doesn't).</p><ul><li>Tomatoes (far too many)</li><li>Courgettes and beans</li><li>Old English roses</li></ul>"
                   }
@@ -161,7 +207,12 @@
             "overlayColor": "#000000",
             "overlayOpacity": 0,
             "tone": "light",
-            "valign": "center"
+            "valign": "center",
+            "bgPosition": "center",
+            "minHeight": 0,
+            "padding": "normal",
+            "anchor": "",
+            "className": ""
           },
           "columns": [
             {
@@ -175,6 +226,7 @@
                   "id": "b_1us7s7a1",
                   "type": "text",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "html": "<h3>Latest from the garden</h3>"
                   }
@@ -192,6 +244,7 @@
                   "id": "b_1q6frzg5",
                   "type": "button",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "label": "All blog posts",
                     "href": "blog.html",
@@ -211,7 +264,12 @@
             "overlayColor": "#000000",
             "overlayOpacity": 0,
             "tone": "light",
-            "valign": "top"
+            "valign": "top",
+            "bgPosition": "center",
+            "minHeight": 0,
+            "padding": "normal",
+            "anchor": "",
+            "className": ""
           },
           "columns": [
             {
@@ -225,8 +283,20 @@
                   "id": "b_ow1lh2lv",
                   "type": "blog-feed",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
-                    "limit": 3
+                    "limit": 3,
+                    "perPage": 0,
+                    "category": "",
+                    "layout": "grid",
+                    "groupBy": "none",
+                    "imageRatio": "",
+                    "showImage": true,
+                    "showDate": true,
+                    "showCategory": false,
+                    "showExcerpt": true,
+                    "showReadMore": false,
+                    "readMoreLabel": ""
                   }
                 }
               ]
@@ -240,6 +310,7 @@
       "file": "about.html",
       "title": "About me",
       "showInNavbar": true,
+      "parent": "",
       "sections": [
         {
           "id": "s_ubssjw1j",
@@ -249,7 +320,12 @@
             "overlayColor": "#000000",
             "overlayOpacity": 0,
             "tone": "dark",
-            "valign": "top"
+            "valign": "top",
+            "bgPosition": "center",
+            "minHeight": 0,
+            "padding": "normal",
+            "anchor": "",
+            "className": ""
           },
           "columns": [
             {
@@ -263,6 +339,7 @@
                   "id": "b_1wyw43n1",
                   "type": "text",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "html": "<h2>About me</h2><p>I'm a mother of three who finally has time for the garden. For years I only had a few pots on the balcony; now I have a real patch of soil and far too many seed packets.</p><p>I live in a small village with clay soil, cold springs and a lot of slugs.</p>"
                   }
@@ -271,6 +348,7 @@
                   "id": "b_bjn98w16",
                   "type": "text",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "html": "<h3>Why I started this blog</h3><p>Mostly to remember what I planted where! But also because the best tips I ever got came from neighbours over the fence. This is my fence.</p>"
                   }
@@ -287,7 +365,12 @@
             "overlayColor": "#000000",
             "overlayOpacity": 0,
             "tone": "dark",
-            "valign": "top"
+            "valign": "top",
+            "bgPosition": "center",
+            "minHeight": 0,
+            "padding": "normal",
+            "anchor": "",
+            "className": ""
           },
           "columns": [
             {
@@ -301,6 +384,7 @@
                   "id": "b_1jxgr2o1",
                   "type": "card",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "src": "assets/images/tomatoes.svg",
                     "title": "The vegetable patch",
@@ -309,7 +393,10 @@
                     "linkLabel": "Read the story",
                     "bg": "",
                     "textColor": "",
-                    "border": "accent"
+                    "border": "accent",
+                    "layout": "stacked",
+                    "ratio": "",
+                    "linkWholeCard": false
                   }
                 }
               ]
@@ -325,6 +412,7 @@
                   "id": "b_1q41z6h1",
                   "type": "card",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "src": "assets/images/roses.svg",
                     "title": "The roses",
@@ -333,7 +421,10 @@
                     "linkLabel": "See them",
                     "bg": "",
                     "textColor": "",
-                    "border": "accent"
+                    "border": "accent",
+                    "layout": "stacked",
+                    "ratio": "",
+                    "linkWholeCard": false
                   }
                 }
               ]
@@ -347,6 +438,7 @@
       "file": "blog.html",
       "title": "Blog",
       "showInNavbar": true,
+      "parent": "",
       "sections": [
         {
           "id": "s_14ntpmw9",
@@ -356,7 +448,12 @@
             "overlayColor": "#000000",
             "overlayOpacity": 0,
             "tone": "dark",
-            "valign": "top"
+            "valign": "top",
+            "bgPosition": "center",
+            "minHeight": 0,
+            "padding": "normal",
+            "anchor": "",
+            "className": ""
           },
           "columns": [
             {
@@ -370,6 +467,7 @@
                   "id": "b_o1le67le",
                   "type": "text",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "html": "<h2>Blog</h2><p>Stories from the garden, newest first.</p>"
                   }
@@ -378,8 +476,20 @@
                   "id": "b_15ku9iid",
                   "type": "blog-feed",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
-                    "limit": 0
+                    "limit": 0,
+                    "perPage": 0,
+                    "category": "",
+                    "layout": "grid",
+                    "groupBy": "none",
+                    "imageRatio": "",
+                    "showImage": true,
+                    "showDate": true,
+                    "showCategory": false,
+                    "showExcerpt": true,
+                    "showReadMore": false,
+                    "readMoreLabel": ""
                   }
                 }
               ]
@@ -393,6 +503,7 @@
       "file": "contact.html",
       "title": "Contact",
       "showInNavbar": true,
+      "parent": "",
       "sections": [
         {
           "id": "s_dp58ox1n",
@@ -402,7 +513,12 @@
             "overlayColor": "#000000",
             "overlayOpacity": 0,
             "tone": "dark",
-            "valign": "top"
+            "valign": "top",
+            "bgPosition": "center",
+            "minHeight": 0,
+            "padding": "normal",
+            "anchor": "",
+            "className": ""
           },
           "columns": [
             {
@@ -416,6 +532,7 @@
                   "id": "b_qz1t8a1k",
                   "type": "text",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "html": "<h2>Say hello</h2><p>I love hearing from other gardeners. Send me an email at <a href=\"mailto:hello@example.com\">hello@example.com</a> and I'll write back as soon as the weeding is done.</p>"
                   }
@@ -433,9 +550,13 @@
       "file": "blog/starting-from-seed.html",
       "title": "Starting from seed",
       "date": "2026-11-02",
+      "time": "",
+      "category": "",
       "thumbnail": "assets/images/tomatoes.svg",
       "excerpt": "This spring I tried growing everything from seed on the kitchen windowsill. Some things worked beautifully, others… not so much. Tomatoes: every single seed…",
       "excerptAuto": true,
+      "allowComments": true,
+      "comments": [],
       "sections": [
         {
           "id": "s_4z7p8y1v",
@@ -445,7 +566,12 @@
             "overlayColor": "#000000",
             "overlayOpacity": 0,
             "tone": "dark",
-            "valign": "top"
+            "valign": "top",
+            "bgPosition": "center",
+            "minHeight": 0,
+            "padding": "normal",
+            "anchor": "",
+            "className": ""
           },
           "columns": [
             {
@@ -459,6 +585,7 @@
                   "id": "b_6g8lou33",
                   "type": "text",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "html": "<p>This spring I tried growing everything from seed on the kitchen windowsill. Some things worked beautifully, others… not so much.</p><h3>What worked</h3><ul><li>Tomatoes: every single seed came up</li><li>Basil, once it was warm enough</li></ul><h3>What didn't</h3><p>Courgettes hate being moved. Next year they go straight into the ground.</p>"
                   }
@@ -476,13 +603,17 @@
                   "id": "b_1exc6891",
                   "type": "image",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "src": "assets/images/tomatoes.svg",
                     "caption": "The first tomatoes of the year",
                     "alt": "",
                     "href": "",
                     "radius": "",
-                    "ratio": "auto"
+                    "ratio": "auto",
+                    "maxWidth": 0,
+                    "align": "center",
+                    "lightbox": false
                   }
                 }
               ]
@@ -496,9 +627,13 @@
       "file": "blog/roses-in-november.html",
       "title": "Roses in November",
       "date": "2026-11-08",
+      "time": "",
+      "category": "",
       "thumbnail": "assets/images/roses.svg",
       "excerpt": "Who would have thought: the roses are still flowering in November. The mild autumn kept them going, and the last buds are opening along the fence. Time to…",
       "excerptAuto": true,
+      "allowComments": true,
+      "comments": [],
       "sections": [
         {
           "id": "s_1xd55cj2",
@@ -508,7 +643,12 @@
             "overlayColor": "#000000",
             "overlayOpacity": 0,
             "tone": "dark",
-            "valign": "top"
+            "valign": "top",
+            "bgPosition": "center",
+            "minHeight": 0,
+            "padding": "normal",
+            "anchor": "",
+            "className": ""
           },
           "columns": [
             {
@@ -522,6 +662,7 @@
                   "id": "b_l5chun1x",
                   "type": "text",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "html": "<p>Who would have thought: the roses are still flowering in November. The mild autumn kept them going, and the last buds are opening along the fence.</p><p>Time to prune soon — but not before I have enjoyed them a little longer.</p>"
                   }
@@ -530,13 +671,17 @@
                   "id": "b_og3at5as",
                   "type": "image",
                   "colSpan": 12,
+                  "className": "",
                   "data": {
                     "src": "assets/images/roses.svg",
                     "caption": "Still flowering in November",
                     "alt": "",
                     "href": "",
                     "radius": "",
-                    "ratio": "auto"
+                    "ratio": "auto",
+                    "maxWidth": 0,
+                    "align": "center",
+                    "lightbox": false
                   }
                 }
               ]
@@ -556,7 +701,12 @@
           "overlayColor": "#000000",
           "overlayOpacity": 0,
           "tone": "dark",
-          "valign": "center"
+          "valign": "center",
+          "bgPosition": "center",
+          "minHeight": 0,
+          "padding": "normal",
+          "anchor": "",
+          "className": ""
         },
         "columns": [
           {
@@ -570,6 +720,7 @@
                 "id": "b_1rqvkrz1",
                 "type": "site-title",
                 "colSpan": 12,
+                "className": "",
                 "data": {}
               }
             ]
@@ -585,8 +736,11 @@
                 "id": "b_1vigvwm9",
                 "type": "menu",
                 "colSpan": 12,
+                "className": "",
                 "data": {
-                  "align": "right"
+                  "align": "right",
+                  "submenus": true,
+                  "links": []
                 }
               }
             ]
@@ -605,7 +759,12 @@
           "overlayColor": "#000000",
           "overlayOpacity": 0,
           "tone": "dark",
-          "valign": "top"
+          "valign": "top",
+          "bgPosition": "center",
+          "minHeight": 0,
+          "padding": "normal",
+          "anchor": "",
+          "className": ""
         },
         "columns": [
           {
@@ -619,6 +778,7 @@
                 "id": "b_1ori8xa1",
                 "type": "text",
                 "colSpan": 12,
+                "className": "",
                 "data": {
                   "html": "<p>© 2026 My Garden Diary · Made with Pebble</p>"
                 }

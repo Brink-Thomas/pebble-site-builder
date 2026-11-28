@@ -3,7 +3,8 @@
    preview the compiled pages, and download the result.
 
    It runs the real Pebble code (../lib/design.js, site-state.js,
-   compiler.js), so what you see here is exactly what Pebble will publish.
+   compiler.js, site-check.js), so what you see here is exactly what Pebble
+   will publish.
    ========================================================================== */
 (function () {
   'use strict';
@@ -20,137 +21,13 @@
     minimal: 'examples/minimal.json',
     blog: 'examples/blog.json',
     business: 'examples/business.json',
+    stories: 'examples/stories.json',
     garden: '../example-site/site.json',
   };
 
-  /* ---------------- explaining the differences ---------------- */
-
+  /* The explanations come from lib/site-check.js (shared with tools/compile.mjs --check). */
+  const explain = window.PebbleCheck.explain;
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-  const show = (v) => (typeof v === 'string' ? JSON.stringify(v.length > 60 ? v.slice(0, 57) + '…' : v) : JSON.stringify(v));
-
-  function explain(raw, site) {
-    const out = [];
-    const add = (level, path, msg) => out.push({ level, path, msg });
-
-    /** Compare a value she wrote with the value Pebble keeps. */
-    function cmp(a, b, path, { html = false } = {}) {
-      if (a === undefined) return;                       // left out: the default is used
-      if (isObj(a) && isObj(b)) {
-        for (const k of Object.keys(a)) {
-          if (!(k in b)) add('warn', `${path}.${k}`, 'Unknown field: removed.');
-          else cmp(a[k], b[k], `${path}.${k}`, { html: k === 'html' });
-        }
-        return;
-      }
-      if (isObj(a) !== isObj(b) || Array.isArray(a) !== Array.isArray(b)) {
-        add('warn', path, `Wrong type: replaced by ${show(b)}.`);
-        return;
-      }
-      if (Array.isArray(a)) return;                      // arrays are compared by the callers
-      if (a === b || String(a) === String(b)) return;    // "16" and 16 are the same
-      if (typeof a === 'string' && typeof b === 'string' && a.trim().toLowerCase() === b.trim().toLowerCase()) return;  // #ABCDEF, extra spaces
-      if (html) add('info', path, 'Rich text was cleaned: tags or attributes Pebble doesn’t allow were removed.');
-      else if (b === '' && a) add('warn', path, `${show(a)} isn’t allowed here (not a safe address, colour or option): removed.`);
-      else add('warn', path, `${show(a)} isn’t allowed: Pebble uses ${show(b)}.`);
-    }
-
-    function cmpSections(rawSections, sections, path, kind) {
-      if (rawSections !== undefined && !Array.isArray(rawSections)) { add('error', path, '"sections" must be a list.'); return; }
-      const list = (rawSections || []).filter(Boolean);
-      if (!list.length && rawSections) add('info', path, 'No sections: Pebble adds one empty section.');
-      list.forEach((rs, si) => {
-        const s = sections[si];
-        const p = `${path}[${si}]`;
-        if (!s) return;
-        cmp(rs.style, s.style, `${p}.style`);
-        const rawCols = Array.isArray(rs.columns) ? rs.columns : [];
-        if (!rawCols.length) add('warn', `${p}.columns`, 'A section needs at least one column: Pebble adds an empty one.');
-        if (rawCols.length > S.MAX_COLUMNS) add('warn', `${p}.columns`, `More than ${S.MAX_COLUMNS} columns: the extra columns (and their blocks) are removed.`);
-        const sum = rawCols.slice(0, S.MAX_COLUMNS).reduce((n, c) => n + (Number(c && c.width) || 0), 0);
-        if (rawCols.length && Math.round(sum) !== 100) add('info', `${p}.columns`, `Column widths add up to ${sum || 'nothing'}: Pebble scales them to 100 (now ${s.columns.map((c) => c.width).join(' / ')}).`);
-        rawCols.slice(0, S.MAX_COLUMNS).forEach((rc, ci) => {
-          const c = s.columns[ci];
-          const cp = `${p}.columns[${ci}]`;
-          if (!c || !rc) return;
-          cmp(rc.style, c.style, `${cp}.style`);
-          let bi = 0;
-          (Array.isArray(rc.blocks) ? rc.blocks : []).forEach((rb, ri) => {
-            const bp = `${cp}.blocks[${ri}]`;
-            const type = rb && S.BLOCK_TYPES[rb.type];
-            if (!type) { add('error', bp, `Unknown block type ${show(rb && rb.type)}: the block is removed. Use one of: ${Object.keys(S.BLOCK_TYPES).join(', ')}.`); return; }
-            if (type.regions && !type.regions.includes(kind)) { add('error', bp, `A "${rb.type}" block can only be used in the header or footer: removed.`); return; }
-            const b = c.blocks[bi++];
-            if (rb.colSpan !== undefined && Number(rb.colSpan) !== b.colSpan) add('warn', `${bp}.colSpan`, `colSpan must be 1–12: Pebble uses ${b.colSpan}.`);
-            if (rb.data !== undefined && !isObj(rb.data)) add('warn', `${bp}.data`, '"data" must be an object: defaults used.');
-            else cmp(rb.data, b.data, `${bp}.data`);
-          });
-        });
-      });
-    }
-
-    if (!isObj(raw)) { add('error', '', 'The file must contain one JSON object ( { … } ).'); return out; }
-    if (raw.generator !== 'Pebble') add('error', 'generator', 'Must be "Pebble". Without it Pebble won’t recognise the repository as a Pebble website.');
-    if (raw.version !== 5) add('warn', 'version', 'Should be 5 (the current format).');
-    for (const k of Object.keys(raw)) {
-      if (!['generator', 'version', 'settings', 'blogPage', 'pages', 'posts', 'header', 'footer'].includes(k)) add('warn', k, 'Unknown top-level field: removed.');
-    }
-    if (raw.settings !== undefined) {
-      if (!isObj(raw.settings)) add('warn', 'settings', '"settings" must be an object: defaults used.');
-      else {
-        const rs = raw.settings;
-        for (const k of Object.keys(rs)) if (!(k in site.settings)) add('warn', `settings.${k}`, 'Unknown setting: removed.');
-        cmp(rs.siteName, site.settings.siteName, 'settings.siteName');
-        cmp(rs.theme, site.settings.theme, 'settings.theme');
-        cmp(rs.branding, site.settings.branding, 'settings.branding');
-        cmp(rs.hero, site.settings.hero, 'settings.hero');
-        if (rs.hero && rs.hero.enabled && !site.settings.hero.enabled) add('warn', 'settings.hero.enabled', 'The hero photo needs a valid "src": switched off.');
-        if (isObj(rs.typography)) {
-          if (rs.typography.customFont && !site.settings.typography.customFont) add('warn', 'settings.typography.customFont', 'Not a Google Font Pebble can use: removed.');
-          if (isObj(rs.typography.styles)) {
-            for (const [k, v] of Object.entries(rs.typography.styles)) {
-              if (!site.settings.typography.styles[k]) { add('warn', `settings.typography.styles.${k}`, 'Unknown text style: removed (use title, heading, subheading, paragraph, small).'); continue; }
-              cmp(v, site.settings.typography.styles[k], `settings.typography.styles.${k}`);
-            }
-          }
-        }
-      }
-    }
-
-    const seen = new Set();
-    const docs = (list, key, re, kind) => {
-      if (list === undefined) return;
-      if (!Array.isArray(list)) { add('error', key, `"${key}" must be a list.`); return; }
-      list.forEach((rp, i) => {
-        const p = `${key}[${i}]`;
-        if (!rp || !re.test(rp.file || '')) {
-          add('error', `${p}.file`, `${show(rp && rp.file)} isn’t a valid file name: the ${kind} is removed. Use lowercase letters, digits and dashes, ending in .html${kind === 'post' ? ', inside blog/ (e.g. "blog/my-post.html")' : ' (e.g. "about-us.html")'}.`);
-          return;
-        }
-        if (['header.html', 'footer.html'].includes(rp.file)) { add('error', `${p}.file`, `"${rp.file}" is reserved: the page is removed.`); return; }
-        if (seen.has(rp.file)) { add('error', `${p}.file`, `"${rp.file}" is used twice: this one is removed.`); return; }
-        seen.add(rp.file);
-        const doc = (kind === 'post' ? site.posts : site.pages).find((d) => d.file === rp.file);
-        if (!doc) return;
-        for (const k of Object.keys(rp)) if (!(k in doc)) add('warn', `${p}.${k}`, 'Unknown field: removed.');
-        cmp(rp.title, doc.title, `${p}.title`);
-        if (kind === 'post') {
-          if (rp.date !== undefined && rp.date !== doc.date) add('warn', `${p}.date`, `Dates are written YYYY-MM-DD: Pebble uses ${doc.date}.`);
-          cmp(rp.thumbnail, doc.thumbnail, `${p}.thumbnail`);
-        }
-        cmpSections(rp.sections, doc.sections, `${p}.sections`, kind);
-      });
-    };
-    docs(raw.pages, 'pages', S.PAGE_FILE_RE, 'page');
-    docs(raw.posts, 'posts', S.POST_FILE_RE, 'post');
-    if (!Array.isArray(raw.pages) || !raw.pages.some((p) => p && p.file === 'index.html')) add('warn', 'pages', 'There is no "index.html" (the homepage): Pebble adds an empty one.');
-    if (raw.blogPage && raw.blogPage !== site.blogPage) add('warn', 'blogPage', `${show(raw.blogPage)} isn’t one of the pages: cleared.`);
-    if (site.posts.length && !S.blogPageFile(site)) add('info', 'blogPage', 'There are posts but no page lists them. Add a "blog-feed" block to a page (e.g. blog.html).');
-    for (const r of ['header', 'footer']) {
-      if (raw[r] === undefined) add('info', r, `No ${r}: Pebble uses its default ${r === 'header' ? '(website name + menu)' : '(a copyright line)'}.`);
-      else if (isObj(raw[r])) cmpSections(raw[r].sections, site[r].sections, `${r}.sections`, r);
-    }
-    return out;
-  }
 
   /* ---------------- check & preview ---------------- */
 
@@ -201,12 +78,18 @@
     const files = C.compileSite(site, { baseCss });
     current = { site, files };
     const sel = $('#preview-page');
-    sel.innerHTML = [...site.pages, ...site.posts].map((d) => `<option value="${D.escapeHtml(d.file)}">${D.escapeHtml(d.title)} — ${D.escapeHtml(d.file)}</option>`).join('');
+    const paged = Object.keys(files).filter((f) => PAGED.test(f));
+    sel.innerHTML = [...site.pages, ...site.posts].map((d) => `<option value="${D.escapeHtml(d.file)}">${D.escapeHtml(d.title)} — ${D.escapeHtml(d.file)}</option>`).join('')
+      + paged.map((f) => `<option value="${D.escapeHtml(f)}">(more posts) — ${D.escapeHtml(f)}</option>`).join('');
     $('#preview-area').hidden = false;
     preview('index.html');
   }
 
   const isObjOrEmpty = (v) => (isObj(v) ? v : {});
+  // Extra pages a blog feed makes (blog-page-2.html …): the page they belong to, plus the page number.
+  const PAGED = /-page-(\d+)\.html$/;
+  const pagedOf = (file) => { const m = file.match(PAGED); return m ? { base: file.replace(PAGED, '.html'), page: Number(m[1]) } : null; };
+  const canPreview = (file) => !!S.getDoc(current.site, file) || !!(current.files[file] && pagedOf(file));
 
   function preview(file) {
     if (!current) return;
@@ -214,7 +97,8 @@
     const s = current.site.settings;
     const css = D.globalCss(s.theme, baseCss, s.typography) + '\n' + (s.customCss || '');
     const frame = $('#preview-frame');
-    frame.srcdoc = C.compileToStaticHTML(current.site, file, { inlineCss: css });
+    const pg = !S.getDoc(current.site, file) && pagedOf(file);
+    frame.srcdoc = pg ? C.compileToStaticHTML(current.site, pg.base, { inlineCss: css, page: pg.page }) : C.compileToStaticHTML(current.site, file, { inlineCss: css });
   }
 
   function wirePreviewLinks() {
@@ -230,7 +114,7 @@
         const href = a.getAttribute('href');
         if (/^https?:/i.test(href)) { window.open(href, '_blank', 'noopener'); return; }
         const path = new URL(href, `https://site.invalid/${file}`).pathname.slice(1);
-        if (S.getDoc(current.site, path)) preview(path);
+        if (canPreview(path)) preview(path);
       });
       // Photos stored in the repository can't be shown here: mark them.
       doc.querySelectorAll('img[src]').forEach((img) => {

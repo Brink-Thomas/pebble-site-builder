@@ -3,7 +3,7 @@
    repository, rendered website HTML, and the Inspector's form fields.
    ========================================================================== */
 
-import { html, useRef, useLayoutEffect, useEffect, useState, D, S, cx, Icon, isRepoPath } from './lib.js';
+import { html, useRef, useLayoutEffect, useEffect, useState, D, S, cx, Icon, IconButton, isRepoPath } from './lib.js';
 import { store, setUi } from './store.js';
 import { resolveImageUrl } from './sync.js';
 
@@ -175,14 +175,44 @@ function RadiusField({ value, onChange }) {
   </div>`;
 }
 
+/** A list of small records (form fields, menu links, social links, categories): rows of sub-fields. */
+function ListField({ f, value, onChange }) {
+  // The rows being edited live here, so a half-filled row (an empty link) isn't
+  // thrown away by the validation of the saved value while typing.
+  const [rows, setRows] = useState(() => (f.fromValue ? f.fromValue(value) : Array.isArray(value) ? value : []));
+  const commit = (next) => { setRows(next); onChange(f.toValue ? f.toValue(next) : next); };
+  const set = (i, key, v) => commit(rows.map((r, j) => (j === i ? { ...r, [key]: v } : r)));
+  const move = (i, d) => { const a = rows.slice(); const [r] = a.splice(i, 1); a.splice(i + d, 0, r); commit(a); };
+  return html`<div class="insp-list">
+    ${rows.map((r, i) => html`<div class="insp-list__row" key=${i}>
+      <div class="insp-list__fields">${f.item.map((sub) => {
+        const v = r[sub.key];
+        if (sub.type === 'select') return html`<label class="insp-list__f"><span>${sub.label}</span><select class="insp-input" value=${v == null ? '' : String(v)} onChange=${(e) => set(i, sub.key, e.target.value)}>${(typeof sub.options === 'function' ? sub.options() : sub.options).map(([ov, ot]) => html`<option value=${ov}>${ot}</option>`)}</select></label>`;
+        if (sub.type === 'toggle') return html`<label class="insp-check"><input type="checkbox" checked=${!!v} onChange=${(e) => set(i, sub.key, e.target.checked)} /> ${sub.label}</label>`;
+        if (sub.type === 'textarea') return html`<label class="insp-list__f"><span>${sub.label}</span><textarea class="insp-input" rows="3" value=${v || ''} onInput=${(e) => set(i, sub.key, e.target.value)}></textarea></label>`;
+        return html`<label class="insp-list__f"><span>${sub.label}</span><input class="insp-input" type="text" value=${v || ''} placeholder=${sub.placeholder || ''} onInput=${(e) => set(i, sub.key, e.target.value)} /></label>`;
+      })}</div>
+      <div class="insp-list__tools">
+        <${IconButton} icon="arrow-up" label="Move up" disabled=${i === 0} onClick=${() => move(i, -1)} />
+        <${IconButton} icon="arrow-down" label="Move down" disabled=${i === rows.length - 1} onClick=${() => move(i, 1)} />
+        <${IconButton} icon="x" label="Remove" onClick=${() => commit(rows.filter((_, j) => j !== i))} />
+      </div>
+    </div>`)}
+    ${!f.max || rows.length < f.max ? html`<button type="button" class="btn btn--secondary btn--small" onClick=${() => commit([...rows, f.newItem ? f.newItem(rows) : {}])}><${Icon} name="plus" /><span>${f.addLabel || 'Add'}</span></button>` : null}
+  </div>`;
+}
+
 export function Field({ f, value, onChange }) {
   if (f.type === 'note') return html`<p class="insp-note">${f.text}</p>`;
   let control;
   switch (f.type) {
-    case 'text': control = html`<input class="insp-input" type="text" value=${value || ''} placeholder=${f.placeholder || ''} onInput=${(e) => onChange(e.target.value)} />`; break;
+    // lazy: saved on leaving the field (or Enter), for values that are only valid once complete (a URL, an anchor).
+    case 'text': control = f.lazy
+      ? html`<input class="insp-input" type="text" value=${value || ''} placeholder=${f.placeholder || ''} spellcheck="false" onChange=${(e) => onChange(e.target.value.trim())} onKeyDown=${(e) => { if (e.key === 'Enter') e.target.blur(); }} />`
+      : html`<input class="insp-input" type="text" value=${value || ''} placeholder=${f.placeholder || ''} onInput=${(e) => onChange(e.target.value)} />`; break;
     case 'textarea': control = html`<textarea class="insp-input" rows="3" placeholder=${f.placeholder || ''} value=${value || ''} onInput=${(e) => onChange(e.target.value)}></textarea>`; break;
     case 'select': control = html`<select class="insp-input" value=${value == null ? '' : String(value)} onChange=${(e) => onChange(f.number ? Number(e.target.value) : e.target.value)}>
-      ${f.options.map(([v, t]) => html`<option value=${v}>${t}</option>`)}</select>`; break;
+      ${(typeof f.options === 'function' ? f.options() : f.options).map(([v, t]) => html`<option value=${v}>${t}</option>`)}</select>`; break;
     // options: [value, label (tooltip), icon?, short text?]
     case 'segmented': control = html`<div class="segmented segmented--full">${f.options.map(([v, t, ic, short]) => html`<button type="button" class=${cx({ 'is-active': value === v })} title=${t} aria-label=${t} onClick=${() => onChange(v)}>${ic ? html`<${Icon} name=${ic} />` : (short || t)}</button>`)}</div>`; break;
     case 'link': control = html`<${LinkField} value=${value} onChange=${onChange} allowNone=${f.allowNone} />`; break;
@@ -190,6 +220,9 @@ export function Field({ f, value, onChange }) {
     case 'photo': control = html`<${PhotoField} value=${value} onChange=${onChange} removable=${f.removable} />`; break;
     case 'range': control = html`<${RangeField} value=${value} onChange=${onChange} min=${f.min} max=${f.max} step=${f.step} unit=${f.unit} />`; break;
     case 'radius': control = html`<${RadiusField} value=${value} onChange=${onChange} />`; break;
+    case 'number': control = html`<div class="insp-rangerow"><input class="insp-input insp-input--number" type="number" min=${f.min} max=${f.max} step=${f.step || 1} value=${value == null ? '' : value}
+      onChange=${(e) => onChange(e.target.value === '' ? 0 : Number(e.target.value))} />${f.unit ? html`<span class="insp-unit">${f.unit}</span>` : null}</div>`; break;
+    case 'list': control = html`<${ListField} f=${f} value=${value} onChange=${onChange} />`; break;
     case 'date': control = html`<input class="insp-input" type="date" value=${value || ''} onChange=${(e) => onChange(e.target.value)} />`; break;
     case 'toggle': control = html`<label class="toggle"><input type="checkbox" checked=${!!value} onChange=${(e) => onChange(e.target.checked)} /><span class="toggle__switch"></span> ${f.text || ''}</label>`; break;
     case 'code': control = html`<div>

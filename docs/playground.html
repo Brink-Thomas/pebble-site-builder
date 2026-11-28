@@ -53,13 +53,14 @@
           <option value="minimal">Minimal (one page)</option>
           <option value="blog">Blog</option>
           <option value="business">Small business</option>
+          <option value="stories">Storytelling blog (Dutch, every feature)</option>
           <option value="garden">My Garden Diary (the practice website)</option>
         </select>
         <label class="btn">Open a file…<input type="file" id="file" accept=".json,application/json" hidden></label>
         <span class="top__spacer"></span>
         <button type="button" class="btn btn--primary" id="btn-check">Check <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
       </div>
-      <textarea id="input" spellcheck="false" aria-label="site.json" placeholder='{ "generator": "Pebble", "version": 5, … }'></textarea>
+      <textarea id="input" spellcheck="false" aria-label="site.json" placeholder='{ "generator": "Pebble", "version": 6, … }'></textarea>
 
       <div id="results" hidden>
         <div id="report" aria-live="polite"></div>
@@ -87,6 +88,7 @@
   <script src="../lib/design.js"></script>
   <script src="../lib/site-state.js"></script>
   <script src="../lib/compiler.js"></script>
+  <script src="../lib/site-check.js"></script>
   <script src="docs.js"></script>
   <script src="playground.js"></script>
 </body>

@@ -30,6 +30,8 @@
           <p style="margin:12px 0 0"><a href="examples/blog.json" download="site.json">Download</a> · <a href="playground.html?starter=blog">Preview</a></p></div>
         <div class="card"><span class="tag">2 pages</span><strong>Small business</strong><span>A welcome band with a button, three cards side by side, and a contact page with a map.</span>
           <p style="margin:12px 0 0"><a href="examples/business.json" download="site.json">Download</a> · <a href="playground.html?starter=business">Preview</a></p></div>
+        <div class="card"><span class="tag">9 pages + 8 posts</span><strong>Storytelling blog (Dutch)</strong><span>Uses every version 6 feature: language <code>nl</code>, categories with their own pages, sub-menus and a menu button, paged and tiled blog lists, search, a contact form, social links, comments, breadcrumbs, previous / next and two custom fonts.</span>
+          <p style="margin:12px 0 0"><a href="examples/stories.json" download="site.json">Download</a> · <a href="playground.html?starter=stories">Preview</a></p></div>
         <div class="card"><span class="tag">4 pages + 2 posts</span><strong>My Garden Diary</strong><span>Pebble’s practice website, with photos and a full blog. Its photos are in <code>example-site/assets/images/</code> in the Pebble repository.</span>
           <p style="margin:12px 0 0"><a href="../example-site/site.json" download="site.json">Download</a> · <a href="playground.html?starter=garden">Preview</a> · <a href="../example-site/">Live</a></p></div>
       </div>
@@ -37,7 +39,7 @@
       <h2 id="minimal">The minimal file, explained</h2>
 <pre><code>{
   "generator": "Pebble",              <span class="c">← required: marks this as a Pebble website</span>
-  "version": 5,                       <span class="c">← the format version</span>
+  "version": 6,                       <span class="c">← the format version</span>
   "settings": { "siteName": "My Website" },
   "pages": [
     {
@@ -55,7 +57,7 @@
     }
   ]
 }</code></pre>
-      <p>Pebble fills in the rest: a header with the website name and a menu, a footer with a copyright line, the default colours (a terracotta main colour, a sage second colour), Georgia as the font, a roundness of 14 px and a spacing of 16 px. The first save also gives every page, section, column and block an <code>id</code>.</p>
+      <p>Pebble fills in the rest: a header with the website name and a menu, a footer with a copyright line, the default colours (a terracotta main colour, a sage second colour), Georgia as the font, a roundness of 14 px and a spacing of 16 px. The first save also gives every page, section, column and block an <code>id</code> (derived from its position, so the same file always gives the same ids).</p>
 
       <h2 id="customise">What to change first</h2>
       <ul>
