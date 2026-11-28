@@ -518,6 +518,10 @@ await Pebble.store.service.listCommits('main')   // demo only: history of the fa
   New fields and blocks: `docs/CHANGELOG-features.md` (version 6) and
   `docs/CHANGELOG-v7.md` (version 7). Tools: `npm install`,
   then `npm test`, `npm run check -- site.json`, `npm run compile -- site.json out`.
+- `v7-stable`: site.json version 7 as first released (date formats per
+  place, singular labels, search in the menu, sticky header, redirects from
+  old addresses, "send me a copy" form boxes, and the tile, phone-menu and
+  long-title fixes).
 - `v6-stable`: site.json version 6 as first released (language, categories,
   static paging, search, forms, social links, comments, up to three custom
   fonts, the command-line tools).
