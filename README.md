@@ -517,6 +517,9 @@ await Pebble.store.service.listCommits('main')   // demo only: history of the fa
 - `main`: the current version (site.json version 6), deployed by GitHub Pages.
   New fields and blocks: `docs/CHANGELOG-features.md`. Tools: `npm install`,
   then `npm test`, `npm run check -- site.json`, `npm run compile -- site.json out`.
+- `v6-stable`: site.json version 6 as first released (language, categories,
+  static paging, search, forms, social links, comments, up to three custom
+  fonts, the command-line tools).
 - `v5-stable`: the first data-first version (site.json version 5: one custom
   font, no language, categories, paging, search, forms or comments). Its
   site.json files open in `main` and are upgraded automatically.
