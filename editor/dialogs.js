@@ -57,7 +57,7 @@ const LABEL_NAMES = {
   readMore: '“Read more” link', noPosts: 'No posts yet', home: 'Home (in the breadcrumb)', previous: 'Previous', next: 'Next', page: 'Page',
   pagination: 'Page numbers (for screen readers)', search: 'Search', searchPlaceholder: 'Text in the empty search box', searchButton: 'Search button',
   searchNoResults: 'Nothing found', searchResults: 'Results heading ({n} = number, {q} = search words)', allPosts: 'All posts', comments: 'Comments',
-  at: 'Between date and time (“at”)', backToTop: 'Back to top', send: 'Send button', menu: 'Menu button', share: 'Share', breadcrumb: 'Breadcrumb (for screen readers)',
+  at: 'Between date and time (“at”)', searchResultsOne: 'Results heading for 1 result', commentsOne: 'Comments heading for 1 comment', moved: 'Redirect pages (“This page has moved to”)', backToTop: 'Back to top', send: 'Send button', menu: 'Menu button', share: 'Share', breadcrumb: 'Breadcrumb (for screen readers)',
 };
 
 function Range({ value, min, max, step = 1, unit = '', onInput, label }) {
@@ -248,7 +248,12 @@ function SiteSettings() {
         <${Field} f=${{ type: 'toggle', text: 'Show the cover photo at the top of a post' }} value=${blog.showCover} onChange=${(v) => setBlog({ showCover: v })} />
         <${Field} f=${{ type: 'toggle', text: 'Show a breadcrumb (Home » Blog » post)' }} value=${blog.breadcrumb} onChange=${(v) => setBlog({ breadcrumb: v })} />
         <${Field} f=${{ type: 'toggle', text: 'Show links to the previous and next post' }} value=${blog.prevNext} onChange=${(v) => setBlog({ prevNext: v })} />
-        ${blog.prevNext ? html`<${Field} f=${{ type: 'select', label: 'Previous / next within', options: [['all', 'All posts'], ['category', 'The same category']] }} value=${blog.prevNextScope} onChange=${(v) => setBlog({ prevNextScope: v })} />` : null}
+        ${blog.prevNext ? html`<${Field} f=${{ type: 'select', label: 'Previous / next within', options: [['all', 'All posts'], ['category', 'The same category']] }} value=${blog.prevNextScope} onChange=${(v) => setBlog({ prevNextScope: v })} />
+          <${Field} f=${{ type: 'select', label: 'Previous / next look', options: [['labels', '“Previous” and “Next” above the titles'], ['titles', 'Only the titles, with « and »']] }} value=${blog.prevNextStyle} onChange=${(v) => setBlog({ prevNextStyle: v })} />
+          <${Field} f=${{ type: 'select', label: 'Previous / next place', options: [['after-comments', 'Below the comments'], ['before-comments', 'Above the comments']] }} value=${blog.prevNextPosition} onChange=${(v) => setBlog({ prevNextPosition: v })} />` : null}
+        <${Field} f=${{ type: 'select', label: 'How dates of comments look', options: [['', 'The website’s date format'], ['long', '16 October 2026 (long)'], ['short', '16 Oct 2026 (short)'], ['numeric', '16/10/2026 (numbers)']] }} value=${blog.commentDateFormat} onChange=${(v) => setBlog({ commentDateFormat: v })} />
+        <${Field} f=${{ type: 'toggle', text: 'Show the time of comments' }} value=${blog.commentShowTime} onChange=${(v) => setBlog({ commentShowTime: v })} />
+        <${Field} f=${{ type: 'toggle', text: 'Show the number of comments in their heading' }} value=${blog.commentCount} onChange=${(v) => setBlog({ commentCount: v })} />
       </section>
 
       <section class="settings-section settings-fields">
@@ -276,8 +281,20 @@ function SiteSettings() {
       </section>
 
       <section class="settings-section settings-fields">
+        <${Field} f=${{ type: 'select', label: 'Header when scrolling (computers)', options: [['none', 'Scrolls away with the page'], ['menu', 'The part with the menu stays at the top'], ['all', 'The whole header stays at the top']] }} value=${s.header.sticky} onChange=${(v) => set((st) => { st.header = { ...st.header, sticky: v }; })} />
         <${Field} f=${{ type: 'toggle', text: 'Show a “Back to top” link in the footer' }} value=${s.backToTop} onChange=${(v) => set((st) => { st.backToTop = v; })} />
       </section>
+
+      <details class="settings-advanced">
+        <summary>Old addresses (redirects)</summary>
+        <p class="settings-help">Moved here from another website? List its old addresses, so old links and search results still arrive. Pebble writes a small page at each old address that sends visitors on.</p>
+        <div class="settings-fields"><${Field} f=${{ type: 'list', addLabel: 'Add an old address', max: 500,
+          item: [{ key: 'from', label: 'Old address (from the domain on)', placeholder: '/my-stories/an-old-page' },
+            { key: 'to', label: 'Goes to', type: 'select', options: () => [['', 'Choose a page or post…'], ...store.site.pages.map((pg) => [pg.file, pg.title]), ...store.site.posts.map((pt) => [pt.file, `Post: ${pt.title}`])] }],
+          newItem: () => ({ from: '', to: '' }),
+          help: 'Only the part after the domain: www.example.com/my-stories/old → /my-stories/old. An address that matches a page here (/contact while contact.html exists) is skipped.' }}
+          value=${s.redirects} onChange=${(v) => set((st) => { st.redirects = v; })} /></div>
+      </details>
 
       <details class="settings-advanced">
         <summary>Words Pebble adds</summary>

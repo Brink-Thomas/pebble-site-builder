@@ -21,12 +21,12 @@
     <main class="content">
       <p class="eyebrow">Reference</p>
       <h1>site.json</h1>
-      <p class="lead">The complete format (version 6; what changed since version 5 is listed in <a href="CHANGELOG-features.md">CHANGELOG-features.md</a>). Every field is optional unless marked <strong>required</strong>; anything left out gets the default shown. Pebble validates the file when it opens it: unknown fields are removed and invalid values are replaced by their default. The <a href="playground.html">playground</a> lists exactly what it would change.</p>
+      <p class="lead">The complete format (version 7; what changed is listed in <a href="CHANGELOG-features.md">CHANGELOG-features.md</a> (version 6) and <a href="CHANGELOG-v7.md">CHANGELOG-v7.md</a> (version 7)). Every field is optional unless marked <strong>required</strong>; anything left out gets the default shown. Pebble validates the file when it opens it: unknown fields are removed and invalid values are replaced by their default. The <a href="playground.html">playground</a> lists exactly what it would change.</p>
 
       <h2 id="top-level">Top level</h2>
 <pre><code>{
   "generator": "Pebble",
-  "version": 6,
+  "version": 7,
   "settings": { … },
   "blogPage": "blog.html",
   "pages":  [ PAGE, … ],
@@ -37,7 +37,7 @@
       <div class="table-wrap"><table>
         <tr><th>Field</th><th>Type</th><th>Default</th><th>Notes</th></tr>
         <tr><td><code>generator</code></td><td>string</td><td><strong>required</strong></td><td>Exactly <code>"Pebble"</code>. Without it, Pebble doesn’t recognise the repository as a Pebble website.</td></tr>
-        <tr><td><code>version</code></td><td>number</td><td><code>6</code></td><td>The format version. Older files (version 5) are upgraded when Pebble opens them: see <a href="#upgrading">Upgrading</a>.</td></tr>
+        <tr><td><code>version</code></td><td>number</td><td><code>7</code></td><td>The format version. Older files (versions 5 and 6) are upgraded when Pebble opens them: see <a href="#upgrading">Upgrading</a>.</td></tr>
         <tr><td><code>settings</code></td><td>object</td><td>defaults</td><td>Website-wide settings: <a href="#settings">below</a>.</td></tr>
         <tr><td><code>blogPage</code></td><td>string</td><td><code>""</code></td><td>The file of the page that lists the posts. If empty, Pebble picks a page with a <code>blog-feed</code> block. Must be one of <code>pages</code>.</td></tr>
         <tr><td><code>pages</code></td><td>array</td><td>a Home page</td><td>In menu order. A page with <code>"file": "index.html"</code> is added if missing.</td></tr>
@@ -56,12 +56,16 @@
   "typography": { "styles": { … }, "customFonts": [] },
   "branding": { "logo": "", "logoHeight": 44, "logoMode": "logo-name", "favicon": "" },
   "hero": { "enabled": false, "src": "", "position": "below", "size": "medium" },
+  "header": { "sticky": "none" },
   "blog": { "excerptMode": "chars", "excerptLength": 160, "datePosition": "above", "datePrefix": "",
-            "showTime": false, "showCover": true, "breadcrumb": false, "prevNext": false, "prevNextScope": "all" },
+            "showTime": false, "showCover": true, "breadcrumb": false, "prevNext": false, "prevNextScope": "all",
+            "prevNextPosition": "after-comments", "prevNextStyle": "labels",
+            "commentDateFormat": "", "commentShowTime": true, "commentCount": true },
   "categories": [],
   "comments": { "provider": "none", "repo": "", "repoId": "", "category": "", "categoryId": "",
                 "mapping": "pathname", "reactions": true, "theme": "light" },
   "backToTop": false,
+  "redirects": [],
   "customCss": ""
 }</code></pre>
       <div class="table-wrap"><table>
@@ -91,6 +95,8 @@
         <tr><td><code>categories</code></td><td>list</td><td><code>[]</code></td><td>Blog categories: <a href="#categories">below</a>.</td></tr>
         <tr><td><code>comments</code></td><td>object</td><td>off</td><td>New comments with giscus: <a href="#comments">below</a>.</td></tr>
         <tr><td><code>backToTop</code></td><td>boolean</td><td><code>false</code></td><td>A “Back to top” link (<code>a.back-to-top</code>) at the end of the footer.</td></tr>
+        <tr><td><code>header.sticky</code></td><td><code>none</code> | <code>menu</code> | <code>all</code></td><td><code>none</code></td><td>On computers (≥ 721 px), the header stays at the top when scrolling (CSS <code>position: sticky</code>). <code>menu</code>: the header sections above the one with the menu scroll away (they are written in <code>&lt;div class="site-header-intro"&gt;</code> before the <code>&lt;header&gt;</code>). Ignored with a hero photo behind the header.</td></tr>
+        <tr><td><code>redirects</code></td><td>list</td><td><code>[]</code></td><td>Old addresses that send visitors to a page here: <a href="#redirects">below</a>.</td></tr>
       </table></div>
 
       <h3 id="typography">settings.typography</h3>
@@ -128,15 +134,19 @@
         <tr><td><code>search</code>, <code>searchPlaceholder</code>, <code>searchButton</code></td><td>Search, Search…, Search</td><td>Zoeken, Zoeken…, Zoeken</td><td>Search box</td></tr>
         <tr><td><code>searchNoResults</code></td><td>Nothing found.</td><td>Niets gevonden.</td><td>Search results</td></tr>
         <tr><td><code>searchResults</code></td><td>{n} results for “{q}”</td><td>{n} resultaten voor “{q}”</td><td>Search results (<code>{n}</code> count, <code>{q}</code> words)</td></tr>
+        <tr><td><code>searchResultsOne</code></td><td>1 result for “{q}”</td><td>1 resultaat voor “{q}”</td><td>The same, for exactly one result</td></tr>
         <tr><td><code>allPosts</code></td><td>All posts</td><td>Alle berichten</td><td>Results page without JavaScript</td></tr>
-        <tr><td><code>comments</code></td><td>Comments</td><td>Reacties</td><td>Heading above comments</td></tr>
+        <tr><td><code>comments</code></td><td>Comments</td><td>Reacties</td><td>Heading above comments; <code>{n}</code> places the number (e.g. <code>"{n} reacties"</code>)</td></tr>
+        <tr><td><code>commentsOne</code></td><td>Comments</td><td>Reacties</td><td>The same, for exactly one comment (e.g. <code>"{n} reactie"</code>)</td></tr>
         <tr><td><code>at</code></td><td>at</td><td>om</td><td>Between date and time: <em>14 juli 2026 om 20:44</em></td></tr>
         <tr><td><code>backToTop</code></td><td>Back to top</td><td>Naar boven</td><td><code>backToTop</code> link</td></tr>
         <tr><td><code>send</code></td><td>Send</td><td>Versturen</td><td>Form button</td></tr>
         <tr><td><code>menu</code></td><td>Menu</td><td>Menu</td><td>Menu name for screen readers</td></tr>
         <tr><td><code>share</code></td><td>Share</td><td>Delen</td><td>Share buttons (screen readers)</td></tr>
         <tr><td><code>breadcrumb</code></td><td>You are here</td><td>U bent hier</td><td>Breadcrumb name for screen readers</td></tr>
+        <tr><td><code>moved</code></td><td>This page has moved to</td><td>Deze pagina is verhuisd naar</td><td>The sentence on <a href="#redirects">redirect pages</a></td></tr>
       </table></div>
+      <p><strong>Singulars</strong> (<code>…One</code>) are used when the number is 1. If you change a plural (<code>searchResults</code>, <code>comments</code>) but not its singular, the singular uses your text too; set both for a real singular.</p>
 
       <h3 id="blog">settings.blog</h3>
       <div class="table-wrap"><table>
@@ -150,6 +160,11 @@
         <tr><td><code>breadcrumb</code></td><td>boolean</td><td><code>false</code></td><td>A breadcrumb above every post (Home » category page or blog page » post).</td></tr>
         <tr><td><code>prevNext</code></td><td>boolean</td><td><code>false</code></td><td>Links to the older and newer post below every post.</td></tr>
         <tr><td><code>prevNextScope</code></td><td><code>all</code> | <code>category</code></td><td><code>all</code></td><td>Only posts of the same category.</td></tr>
+        <tr><td><code>prevNextPosition</code></td><td><code>after-comments</code> | <code>before-comments</code></td><td><code>after-comments</code></td><td>Previous / next below or above the comments.</td></tr>
+        <tr><td><code>prevNextStyle</code></td><td><code>labels</code> | <code>titles</code></td><td><code>labels</code></td><td><code>titles</code>: only the titles, in italics, as <em>« Title</em> and <em>Title »</em> (the words stay for screen readers).</td></tr>
+        <tr><td><code>commentDateFormat</code></td><td><code>""</code> | <code>long</code> | <code>short</code> | <code>numeric</code></td><td><code>""</code></td><td>Dates of comments; <code>""</code> = <code>settings.dateFormat</code>.</td></tr>
+        <tr><td><code>commentShowTime</code></td><td>boolean</td><td><code>true</code></td><td>Show a comment’s <code>time</code> after its date.</td></tr>
+        <tr><td><code>commentCount</code></td><td>boolean</td><td><code>true</code></td><td>Add “(2)” to the comments heading (not when <code>labels.comments</code> contains <code>{n}</code>).</td></tr>
       </table></div>
 
       <h3 id="categories">settings.categories</h3>
@@ -201,7 +216,7 @@ COMMENT = { "name": "Ann", "date": "2026-11-21", "time": "09:12", "text": "Lovel
       <h2 id="sections">Sections, columns and blocks</h2>
 <pre><code>SECTION = {
   "style": { "bgColor": "", "bgImage": "", "bgPosition": "center", "overlayColor": "#000000", "overlayOpacity": 0,
-             "tone": "dark", "valign": "top", "minHeight": 0, "padding": "normal", "anchor": "", "className": "" },
+             "tone": "dark", "valign": "top", "minHeight": 0, "heightMode": "min", "padding": "normal", "anchor": "", "className": "" },
   "columns": [ COLUMN, … ]                <span class="c">1 to 4</span>
 }
 COLUMN = {
@@ -225,6 +240,7 @@ BLOCK = {
         <tr><td><code>style.tone</code></td><td><code>dark</code> | <code>light</code></td><td><code>dark</code></td><td><code>light</code> = white text, for dark backgrounds and photos.</td></tr>
         <tr><td><code>style.valign</code></td><td><code>top</code> | <code>center</code> | <code>bottom</code></td><td><code>top</code></td><td>How columns of different heights line up; with <code>minHeight</code>, also where the content sits in the section.</td></tr>
         <tr><td><code>style.minHeight</code></td><td><code>0</code> or 40–1200</td><td><code>0</code></td><td>Minimum height in px (0 = as tall as its content). Handy for photo banners. On phones at most 70% of the screen.</td></tr>
+        <tr><td><code>style.heightMode</code></td><td><code>min</code> | <code>exact</code></td><td><code>min</code></td><td><code>exact</code>: with <code>minHeight</code>, the section is exactly that tall (for an empty photo banner; content that doesn’t fit overflows).</td></tr>
         <tr><td><code>style.padding</code></td><td><code>none</code> | <code>compact</code> | <code>normal</code> | <code>large</code></td><td><code>normal</code></td><td>Space above and below the section.</td></tr>
         <tr><td><code>style.anchor</code></td><td><code>^[a-z][a-z0-9-]{0,40}$</code> or <code>""</code></td><td><code>""</code></td><td>Published as <code>id="…"</code>, so links like <code>about.html#team</code> jump here.</td></tr>
         <tr><td><code>style.className</code></td><td>up to 3 classes</td><td><code>""</code></td><td>Extra classes for <a href="design.html#theme-css">theme.css</a>; each <code>^[a-z][a-z0-9-]{0,40}$</code>, space-separated.</td></tr>
@@ -248,11 +264,24 @@ BLOCK = {
       </table></div>
       <p>Paths are always written from the site root, also inside blog posts: Pebble adds the <code>../</code> when it builds pages in <code>blog/</code>.</p>
 
-      <h2 id="upgrading">Upgrading from version 5</h2>
-      <p>Version 5 files open as they are and are upgraded: <code>typography.customFont</code> becomes the first entry of <code>typography.customFonts</code>; every new field gets its default. Pebble writes <code>"version": 6</code> the next time it saves. The full list of new fields, with JSON examples, is in <a href="CHANGELOG-features.md">CHANGELOG-features.md</a>.</p>
+      <h3 id="redirects">settings.redirects</h3>
+<pre><code>"redirects": [
+  { "from": "/my-stories/on-the-road", "to": "on-the-road.html" },
+  { "from": "/my-stories/freedom/2220193_light-again", "to": "blog/light-again.html#comments" }
+]</code></pre>
+      <p>Moved from another website? For each old address Pebble writes a small page at <code>&lt;from&gt;/index.html</code> (here <code>my-stories/on-the-road/index.html</code>) that sends visitors on at once, tells search engines the new address and shows a link (<a href="output.html#redirects">the HTML</a>). GitHub Pages can’t redirect on the server; this works there, also for the address with a trailing slash.</p>
+      <ul>
+        <li><code>from</code>: the path after the domain, starting with <code>/</code> (a trailing <code>/</code> is removed). Folders of letters, digits, <code>. _ ~ -</code> (not starting with <code>.</code>, not ending in <code>.html</code>); no <code>?</code>, <code>#</code> or spaces; not the root; at most 10 levels; not starting with <code>assets</code>, <code>site.json</code>, <code>global.css</code>, <code>theme.css</code>, <code>search-index.json</code>, <code>pebble.js</code> or <code>CNAME</code>. Case matters.</li>
+        <li><code>to</code>: a page or post of this website (optionally with <code>#anchor</code>), or a full <code>https://</code> address.</li>
+        <li>Removed (and reported by the checker): invalid entries, a second entry with the same <code>from</code>, and an address that matches a page or post (<code>/contact</code> while <code>contact.html</code> exists). At most 500.</li>
+        <li>Pebble deletes a redirect page when you take it off the list (and publish).</li>
+      </ul>
+
+      <h2 id="upgrading">Upgrading from older versions</h2>
+      <p>Version 5 files open as they are and are upgraded: <code>typography.customFont</code> becomes the first entry of <code>typography.customFonts</code>; every new field gets its default. Version 6 files open as they are and look the same: version 7 only adds fields, each with a default that keeps the old result. Pebble writes <code>"version": 7</code> the next time it saves. The full lists of new fields, with JSON examples: <a href="CHANGELOG-features.md">CHANGELOG-features.md</a> (version 6) and <a href="CHANGELOG-v7.md">CHANGELOG-v7.md</a> (version 7).</p>
 
       <h2 id="example">A complete example</h2>
-      <p>The <a href="starters.html">starter files</a> are complete, valid examples; <a href="examples/stories.json">stories.json</a> uses every version 6 feature. The practice website’s file is a larger one: <a href="../example-site/site.json">example-site/site.json</a>.</p>
+      <p>The <a href="starters.html">starter files</a> are complete, valid examples; <a href="examples/stories.json">stories.json</a> uses every version 6 and 7 feature. The practice website’s file is a larger one: <a href="../example-site/site.json">example-site/site.json</a>.</p>
 
       <nav class="pager" data-pager></nav>
     </main>

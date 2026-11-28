@@ -1,6 +1,6 @@
 {
   "generator": "Pebble",
-  "version": 6,
+  "version": 7,
   "settings": {
     "siteName": "Maple Street Bakery",
     "theme": { "primaryColor": "#9a3412", "secondaryColor": "#ca8a04", "fontFamily": "modern", "borderRadius": 4, "blockSpacing": 20 },

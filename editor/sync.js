@@ -46,7 +46,14 @@ async function loadRemoteFiles(ref) {
   const [root, blog] = await Promise.all([svc.listDirectory('', ref), svc.listDirectory('blog', ref)]);
   const paths = [...root, ...blog].filter((i) => i.type === 'file' && isSiteFile(i.path)).map((i) => i.path);
   const files = await Promise.all(paths.map((p) => svc.fetchFile(p, ref)));
-  store.remote = new Map(files.map((f) => [f.path, { content: f.content, sha: f.sha }]));
+  // Redirect files live in folders of their own: read the ones the published site.json lists,
+  // so the ones taken off the list are found (and removed on Publish). Missing ones are skipped.
+  const json = files.find((f) => f.path === 'site.json');
+  let redirects = [];
+  try { redirects = json ? S.normalizeRedirects((JSON.parse(json.content).settings || {}).redirects) : []; } catch { /* unreadable: no redirects */ }
+  const extra = await Promise.all(redirects.map((r) => S.redirectFile(r.from)).filter(Boolean)
+    .map((p) => svc.fetchFile(p, ref).catch(() => null)));
+  store.remote = new Map([...files, ...extra.filter(Boolean)].map((f) => [f.path, { content: f.content, sha: f.sha }]));
 }
 
 const prettyName = (repo) => repo.replace(/\.github\.io$/i, '').replace(/[-_.]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());

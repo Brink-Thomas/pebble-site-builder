@@ -76,6 +76,17 @@
       <h3 id="inline">Set per element by the compiler</h3>
       <p><code>--section-bg</code> (section colour), <code>--columns</code> (column widths, e.g. <code>70fr 30fr</code>), <code>--column-bg</code>, <code>--block-radius</code> (a photo’s own roundness), <code>--ratio</code> (a photo’s shape), <code>--card-bg</code>, <code>--card-text</code>, <code>--card-ratio</code> (a card’s photo shape), <code>--feed-ratio</code> (photo shape in a blog list), <code>--image-max-width</code> (a photo’s largest width), <code>--section-min-height</code>, <code>--section-bg-position</code>.</p>
 
+      <h2 id="v7-hooks">Hooks that need no CSS</h2>
+      <p>Settings that used to need <code>theme.css</code>:</p>
+      <ul>
+        <li>A header that stays on screen: <code>settings.header.sticky</code> (<code>menu</code> or <code>all</code>).</li>
+        <li>Page numbers as arrows: <code>blog-feed.pagerStyle: "arrows"</code>; title before the date: <code>blog-feed.datePosition: "below"</code>.</li>
+        <li>A photo banner of a fixed height: <code>section.style.heightMode: "exact"</code> with <code>minHeight</code>.</li>
+        <li>A bold search icon: <code>search.icon: "solid"</code> (also on a menu search item).</li>
+        <li>Previous / next as <em>« Title</em> … <em>Title »</em>: <code>settings.blog.prevNextStyle: "titles"</code>.</li>
+      </ul>
+      <p>The header is painted above the page (<code>z-index: 40</code>), so drop-downs, the search pop-up and the phone menu are never hidden by a section; keep that if you restyle <code>.site-header</code>. Photo boxes with a fixed shape (<code>.blog-card__media</code>, <code>.block-card__media</code>) clip their photo, so any photo keeps the tile’s shape.</p>
+
       <h2 id="text-colors">Text colours</h2>
       <p>In rich text, words can be coloured with the theme’s colours (toolbar: <em>Text color</em>). They follow Site Settings, so changing the main colour recolours them too.</p>
       <div class="table-wrap"><table>

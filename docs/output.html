@@ -40,7 +40,8 @@
 &lt;/head&gt;
 &lt;body class="is-page page-about" id="top"&gt;              <span class="c">← posts: is-post post-&lt;slug&gt; category-&lt;slug&gt;; page 2, 3…: + is-paged</span>
   &lt;!-- Made with Pebble. Pebble edits site.json and rewrites this file from it. --&gt;
-  &lt;header class="site-header"&gt; …header sections… &lt;/header&gt;
+  &lt;div class="site-header-intro"&gt; … &lt;/div&gt;               <span class="c">← only with header.sticky "menu": the sections above the menu</span>
+  &lt;header class="site-header"&gt; …header sections… &lt;/header&gt;   <span class="c">← + site-header--sticky with header.sticky</span>
 
   &lt;main class="site-main" id="main"&gt;
     &lt;nav class="block-breadcrumb post-breadcrumb" …&gt;      <span class="c">← posts, if blog.breadcrumb</span>
@@ -52,7 +53,7 @@
     &lt;/header&gt;
     …page sections…
     &lt;section class="post-comments" id="comments"&gt; … &lt;/section&gt;   <span class="c">← posts with comments or giscus</span>
-    &lt;nav class="post-nav"&gt; … &lt;/nav&gt;                       <span class="c">← posts, if blog.prevNext</span>
+    &lt;nav class="post-nav"&gt; … &lt;/nav&gt;                       <span class="c">← posts, if blog.prevNext (+ post-nav--titles; before the comments with prevNextPosition "before-comments")</span>
   &lt;/main&gt;
 
   &lt;footer class="site-footer"&gt; …footer sections… &lt;a class="back-to-top" href="#top"&gt;Back to top&lt;/a&gt; &lt;/footer&gt;   <span class="c">← link if backToTop</span>
@@ -67,24 +68,24 @@
       <h2 id="classes">Classes you can rely on</h2>
       <div class="table-wrap"><table>
         <tr><th>Part</th><th>Classes</th></tr>
-        <tr><td>Regions</td><td><code>.site-header</code> (<code>--hero</code>, <code>--hero-small|medium|large</code>), <code>.site-hero</code> (<code>--small|medium|large</code>), <code>.site-hero__bg</code>, <code>.site-main</code>, <code>.site-footer</code></td></tr>
+        <tr><td>Regions</td><td><code>.site-header</code> (<code>--hero</code>, <code>--hero-small|medium|large</code>, <code>--sticky</code>), <code>.site-header-intro</code>, <code>.site-hero</code> (<code>--small|medium|large</code>), <code>.site-hero__bg</code>, <code>.site-main</code>, <code>.site-footer</code></td></tr>
         <tr><td>Body</td><td><code>body.is-page.page-&lt;file&gt;</code> (<code>page-index</code>, <code>page-contact</code>; <code>.is-paged</code> on page 2, 3…), <code>body.is-post.post-&lt;slug&gt;.category-&lt;slug&gt;</code>; <code>#top</code></td></tr>
         <tr><td>Blog post top</td><td><code>.post-header</code> (<code>--date-below</code>), <code>__category</code>, <code>__date</code>, <code>__title</code>, <code>__cover</code>; <code>.post-breadcrumb</code></td></tr>
-        <tr><td>Blog post bottom</td><td><code>.post-comments#comments</code>, <code>__title</code>, <code>.comment-list</code>, <code>.comment</code>, <code>__meta</code>, <code>__name</code>, <code>__date</code>, <code>__text</code>, <code>.giscus</code>; <code>.post-nav</code>, <code>__prev</code>, <code>__next</code>, <code>__label</code>, <code>__title</code></td></tr>
-        <tr><td>Sections</td><td><code>.page-section</code> (<code>--filled</code> with a colour or photo, <code>--light</code> for white text, <code>--pad-none|compact|large</code>, <code>--tall</code> with <code>--v-top|center|bottom</code>), <code>.page-section__bg</code>, <code>.page-section__overlay</code>; plus <code>style.className</code> and <code>id</code> from <code>style.anchor</code></td></tr>
+        <tr><td>Blog post bottom</td><td><code>.post-comments#comments</code>, <code>__title</code>, <code>.comment-list</code>, <code>.comment</code>, <code>__meta</code>, <code>__name</code>, <code>__date</code>, <code>__text</code>, <code>.giscus</code>; <code>.post-nav</code> (<code>--titles</code>), <code>__prev</code>, <code>__next</code>, <code>__label</code>, <code>__title</code></td></tr>
+        <tr><td>Sections</td><td><code>.page-section</code> (<code>--filled</code> with a colour or photo, <code>--light</code> for white text, <code>--pad-none|compact|large</code>, <code>--tall</code> with <code>--v-top|center|bottom</code>, <code>--exact</code>), <code>.page-section__bg</code>, <code>.page-section__overlay</code>; plus <code>style.className</code> and <code>id</code> from <code>style.anchor</code></td></tr>
         <tr><td>Columns</td><td><code>.section-columns</code> (<code>--center</code>, <code>--bottom</code>), <code>.section-column</code> (<code>--filled</code>)</td></tr>
         <tr><td>Every block</td><td><code>.block</code> + <code>.block-text</code>, <code>.block-image</code>, <code>.block-card</code>, <code>.block-button</code>, <code>.block-blog-feed</code>, <code>.block-embed</code>, <code>.block-spacer</code>, <code>.block-breadcrumb</code>, <code>.block-search</code>, <code>.block-form</code>, <code>.block-social</code>, <code>.block-site-title</code>, <code>.block-menu</code>; plus the block’s <code>className</code></td></tr>
         <tr><td>Text</td><td><code>.rich-text</code> with <code>h1</code>–<code>h3</code>, <code>p</code>, <code>.text-small</code>, <code>.align-center|right|justify</code>, <code>mark.hl-*</code>, <code>span.text-primary|secondary|muted</code>, <code>sup</code>, <code>sub</code></td></tr>
         <tr><td>Photo</td><td><code>.block-image--cropped</code>, <code>--sized</code>, <code>--left|center|right</code>, <code>__media</code>, <code>__link</code>, <code>__zoom</code>, <code>__caption</code>; <code>a.lightbox#lightbox-N</code></td></tr>
         <tr><td>Card</td><td><code>.block-card--outline|shadow|none</code>, <code>--overlay</code>, <code>--linked</code>, <code>__media</code>, <code>__body</code>, <code>__title</code>, <code>__text</code>, <code>__link</code></td></tr>
         <tr><td>Button</td><td><code>.block-button--left|center|right</code>, <code>.block-button__link--primary|accent|secondary</code></td></tr>
-        <tr><td>Blog list</td><td><code>.blog-feed</code> (<code>--list</code>, <code>--tiles</code>, <code>--grouped</code>), <code>.blog-feed__group</code>, <code>.blog-card</code>, <code>__media</code>, <code>__body</code>, <code>__category</code>, <code>__date</code>, <code>__title</code>, <code>__excerpt</code>, <code>__more</code>, <code>.blog-feed__empty</code></td></tr>
-        <tr><td>Page numbers</td><td><code>.pagination</code>, <code>__prev</code>, <code>__next</code>, <code>__pages</code>, <code>__page</code>, <code>__current</code></td></tr>
+        <tr><td>Blog list</td><td><code>.blog-feed</code> (<code>--list</code>, <code>--tiles</code>, <code>--grouped</code>, <code>--date-below</code>), <code>.blog-feed__group</code>, <code>.blog-card</code>, <code>__media</code>, <code>__body</code>, <code>__category</code>, <code>__date</code>, <code>__title</code>, <code>__excerpt</code>, <code>__more</code>, <code>.blog-feed__empty</code></td></tr>
+        <tr><td>Page numbers</td><td><code>.pagination</code> (<code>--arrows</code>), <code>__prev</code>, <code>__next</code>, <code>__pages</code>, <code>__page</code>, <code>__current</code></td></tr>
         <tr><td>Breadcrumb</td><td><code>ol.breadcrumb</code>, last item <code>span[aria-current="page"]</code></td></tr>
-        <tr><td>Search</td><td><code>.block-search--icon|box|results|off</code>, <code>details.site-search</code>, <code>.site-search__toggle</code>, <code>.site-search__form</code>, <code>.search-form</code>, <code>.search-results</code>, <code>__title</code>, <code>__count</code>, <code>__list</code>, <code>.search-result</code> (<code>--post|page</code>), <code>__title</code>, <code>__date</code>, <code>__excerpt</code></td></tr>
-        <tr><td>Form</td><td><code>.block-form--labels-top|left</code>, <code>form.form</code>, <code>.form__field</code> (<code>--text|email|tel|textarea|checkbox</code>), <code>.form__required</code>, <code>.form__trap</code>, <code>.form__actions</code></td></tr>
+        <tr><td>Search</td><td><code>.block-search--icon|box|results|off</code>, <code>details.site-search</code>, <code>.site-search__toggle</code>, <code>svg.icon--solid</code>, <code>.site-search__form</code>, <code>.search-form</code>, <code>.search-results</code>, <code>__title</code>, <code>__count</code>, <code>__list</code>, <code>.search-result</code> (<code>--post|page</code>), <code>__title</code>, <code>__date</code>, <code>__excerpt</code></td></tr>
+        <tr><td>Form</td><td><code>.block-form--labels-top|left</code>, <code>form.form</code>, <code>.form__field</code> (<code>--text|email|tel|textarea|checkbox</code>), <code>.form__field--copy-to-sender</code>, <code>.form__required</code>, <code>.form__trap</code>, <code>.form__actions</code></td></tr>
         <tr><td>Social</td><td><code>.block-social--left|center|right</code>, <code>--follow|share</code>, <code>.social-links__label</code>, <code>ul.social-links</code>, <code>a.social-link.social-link--&lt;network&gt;</code></td></tr>
-        <tr><td>Name &amp; menu</td><td><code>.site-title</code>, <code>__logo</code>, <code>__name</code>; <code>.block-menu--left|center|right</code>, <code>.site-menu</code>, <code>.site-menu__toggle</code>, <code>.site-menu__burger</code>, <code>.site-menu__item</code> (<code>--active</code>, <code>--has-sub</code>, <code>--link</code>, <code>--button</code>), <code>ul.site-menu__sub</code>, <code>a.site-menu__button</code>, <code>a[aria-current="page"]</code></td></tr>
+        <tr><td>Name &amp; menu</td><td><code>.site-title</code>, <code>__logo</code>, <code>__name</code>; <code>.block-menu--left|center|right</code>, <code>.site-menu</code>, <code>.site-menu__toggle</code>, <code>.site-menu__burger</code>, <code>.site-menu__item</code> (<code>--active</code>, <code>--has-sub</code>, <code>--link</code>, <code>--button</code>, <code>--search</code>), <code>ul.site-menu__sub</code>, <code>a.site-menu__button</code>, <code>form.site-menu__search-form</code> (phones), <code>a[aria-current="page"]</code></td></tr>
         <tr><td>Footer</td><td><code>a.back-to-top</code></td></tr>
       </table></div>
 
@@ -101,6 +102,26 @@
         <li>That’s why no page may be called <code>…-page-&lt;number&gt;.html</code>.</li>
       </ul>
 
+      <h2 id="redirects">Redirect pages (settings.redirects)</h2>
+      <p>Each old address in <a href="site-json.html#redirects"><code>settings.redirects</code></a> becomes <code>&lt;old/address&gt;/index.html</code>. For <code>{ "from": "/my-stories/freedom/light-again", "to": "blog/light-again.html" }</code>:</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;meta name="generator" content="Pebble"&gt;
+  &lt;meta name="robots" content="noindex"&gt;
+  &lt;title&gt;Light again – My Stories&lt;/title&gt;
+  &lt;link rel="canonical" href="https://www.example.org/blog/light-again.html"&gt;   <span class="c">← relative without siteUrl</span>
+  &lt;meta http-equiv="refresh" content="0; url=../../../blog/light-again.html"&gt;   <span class="c">← one ../ per folder</span>
+&lt;/head&gt;
+&lt;body class="is-redirect"&gt;
+  &lt;!-- Made with Pebble: a redirect from /my-stories/freedom/light-again (settings.redirects). --&gt;
+  &lt;p&gt;This page has moved to &lt;a href="../../../blog/light-again.html"&gt;Light again&lt;/a&gt;.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      <p>They work without JavaScript and on <code>username.github.io/repo/</code> addresses. Pebble deletes a redirect page when its address is taken off the list.</p>
+
       <h2 id="search">Search: search-index.json and pebble.js</h2>
       <p>When any page has a <code>search</code> block, Pebble also writes <code>search-index.json</code> (every post and page as plain text: <code>{"generator":"Pebble","version":1,"items":[{ "type", "url", "title", "date", "dateText", "category", "excerpt", "text" }]}</code>) and <code>pebble.js</code>, a small script loaded with <code>defer</code> only on pages with a search block. Search boxes are ordinary forms that send <code>?q=…</code> to the results page. Without JavaScript that page lists all posts; with it, <code>pebble.js</code> replaces the list with the matches.</p>
 
@@ -111,6 +132,7 @@
         <tr><td><code>global.css</code>, every page and post in <code>site.json</code></td><td>rewrites them on every save. <strong>Hand edits are lost.</strong></td></tr>
         <tr><td><code>theme.css</code></td><td>writes it from <code>settings.customCss</code>; deletes it when that is empty.</td></tr>
         <tr><td><code>&lt;page&gt;-page-N.html</code>, <code>search-index.json</code>, <code>pebble.js</code></td><td>writes them when needed (<a href="#paging">paging</a>, <a href="#search">search</a>); deletes them when no longer needed.</td></tr>
+        <tr><td><code>&lt;old/address&gt;/index.html</code> listed in <code>settings.redirects</code></td><td>writes them; deletes one when its address is taken off the list. Other <code>index.html</code> files in folders are left alone.</td></tr>
         <tr><td>An <code>.html</code> file with <code>&lt;meta name="generator" content="Pebble"&gt;</code> that isn’t in <code>site.json</code></td><td>deletes it (it was a page that has since been deleted).</td></tr>
         <tr><td><code>site-config.json</code>, <code>header.html</code>, <code>footer.html</code></td><td>deletes them: files of Pebble v2–v4, replaced by <code>site.json</code>.</td></tr>
         <tr><td><code>assets/images/*</code></td><td>adds photos uploaded in the editor; never deletes.</td></tr>

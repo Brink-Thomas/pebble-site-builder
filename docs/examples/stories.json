@@ -1,6 +1,6 @@
 {
   "generator": "Pebble",
-  "version": 6,
+  "version": 7,
   "settings": {
     "siteName": "Het Pad naar Vrijheid",
     "siteUrl": "https://www.example.org/",
@@ -40,6 +40,9 @@
         }
       }
     },
+    "header": {
+      "sticky": "menu"
+    },
     "blog": {
       "excerptMode": "first-paragraph",
       "datePosition": "below",
@@ -48,7 +51,12 @@
       "showCover": false,
       "breadcrumb": true,
       "prevNext": true,
-      "prevNextScope": "all"
+      "prevNextScope": "all",
+      "prevNextPosition": "before-comments",
+      "prevNextStyle": "titles",
+      "commentDateFormat": "numeric",
+      "commentShowTime": false,
+      "commentCount": false
     },
     "categories": [
       {
@@ -70,7 +78,33 @@
     "comments": {
       "provider": "none"
     },
-    "backToTop": true
+    "backToTop": true,
+    "redirects": [
+      {
+        "from": "/mijn-verhalen",
+        "to": "verhalen.html"
+      },
+      {
+        "from": "/mijn-verhalen/op-de-vlucht",
+        "to": "op-de-vlucht.html"
+      },
+      {
+        "from": "/mijn-verhalen/onderweg",
+        "to": "onderweg.html"
+      },
+      {
+        "from": "/mijn-verhalen/in-de-vrijheid",
+        "to": "in-de-vrijheid.html"
+      },
+      {
+        "from": "/mijn-verhalen/in-de-vrijheid/2220193_een-nieuw-begin",
+        "to": "blog/een-nieuw-begin.html"
+      },
+      {
+        "from": "/verhalenbundel",
+        "to": "mozaiek.html"
+      }
+    ]
   },
   "blogPage": "archief.html",
   "pages": [
@@ -86,7 +120,8 @@
             "valign": "center",
             "minHeight": 372,
             "anchor": "welkom",
-            "className": "home-banner"
+            "className": "home-banner",
+            "heightMode": "exact"
           },
           "columns": [
             {
@@ -126,7 +161,9 @@
                     "perPage": 3,
                     "limit": 0,
                     "showReadMore": true,
-                    "imageRatio": "3/2"
+                    "imageRatio": "3/2",
+                    "dateFormat": "short",
+                    "pagerStyle": "arrows"
                   }
                 }
               ]
@@ -251,7 +288,9 @@
                     "category": "op-de-vlucht",
                     "layout": "tiles",
                     "limit": 0,
-                    "imageRatio": "1/1"
+                    "imageRatio": "1/1",
+                    "dateFormat": "short",
+                    "datePosition": "above"
                   }
                 }
               ]
@@ -290,7 +329,9 @@
                     "category": "onderweg",
                     "layout": "tiles",
                     "limit": 0,
-                    "imageRatio": "1/1"
+                    "imageRatio": "1/1",
+                    "dateFormat": "short",
+                    "datePosition": "above"
                   }
                 }
               ]
@@ -329,7 +370,9 @@
                     "category": "in-de-vrijheid",
                     "layout": "tiles",
                     "limit": 0,
-                    "imageRatio": "1/1"
+                    "imageRatio": "1/1",
+                    "dateFormat": "short",
+                    "datePosition": "above"
                   }
                 }
               ]
@@ -362,7 +405,9 @@
                     "layout": "tiles",
                     "groupBy": "month",
                     "perPage": 20,
-                    "limit": 0
+                    "limit": 0,
+                    "dateFormat": "short",
+                    "datePosition": "above"
                   }
                 }
               ]
@@ -434,6 +479,12 @@
                         "name": "toestemming",
                         "label": "Ik ga akkoord met de privacyverklaring",
                         "required": true
+                      },
+                      {
+                        "type": "checkbox",
+                        "name": "kopie",
+                        "label": "Stuur mij een kopie",
+                        "role": "copy-to-sender"
                       }
                     ]
                   }
@@ -465,7 +516,8 @@
                   "type": "search",
                   "colSpan": 12,
                   "data": {
-                    "mode": "results"
+                    "mode": "results",
+                    "dateFormat": "short"
                   }
                 }
               ]
@@ -605,7 +657,7 @@
     },
     {
       "file": "blog/een-brief-van-moeder.html",
-      "title": "Een brief van moeder",
+      "title": "Eindejaarsboodschap(pen)",
       "date": "2026-09-30",
       "time": "20:44",
       "category": "onderweg",
@@ -744,23 +796,20 @@
             "blocks": [
               {
                 "type": "menu",
-                "colSpan": 11,
+                "colSpan": 12,
                 "data": {
                   "align": "right",
                   "links": [
+                    {
+                      "type": "search",
+                      "icon": "solid"
+                    },
                     {
                       "label": "Verhalenbundel Mozaïek",
                       "href": "mozaiek.html",
                       "style": "button"
                     }
                   ]
-                }
-              },
-              {
-                "type": "search",
-                "colSpan": 1,
-                "data": {
-                  "mode": "icon"
                 }
               }
             ]

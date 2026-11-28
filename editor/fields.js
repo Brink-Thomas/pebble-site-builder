@@ -186,6 +186,7 @@ function ListField({ f, value, onChange }) {
   return html`<div class="insp-list">
     ${rows.map((r, i) => html`<div class="insp-list__row" key=${i}>
       <div class="insp-list__fields">${f.item.map((sub) => {
+        if (sub.show && !sub.show(r)) return null;
         const v = r[sub.key];
         if (sub.type === 'select') return html`<label class="insp-list__f"><span>${sub.label}</span><select class="insp-input" value=${v == null ? '' : String(v)} onChange=${(e) => set(i, sub.key, e.target.value)}>${(typeof sub.options === 'function' ? sub.options() : sub.options).map(([ov, ot]) => html`<option value=${ov}>${ot}</option>`)}</select></label>`;
         if (sub.type === 'toggle') return html`<label class="insp-check"><input type="checkbox" checked=${!!v} onChange=${(e) => set(i, sub.key, e.target.checked)} /> ${sub.label}</label>`;

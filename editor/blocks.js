@@ -20,6 +20,7 @@ const LINK_FIELD = (key, label, allowNone) => ({ key, label, type: 'link', allow
 const ALIGN_FIELD = (key, label = 'Position') => ({ key, type: 'segmented', label, options: [['left', 'Left', 'align-left'], ['center', 'Middle', 'align-center'], ['right', 'Right', 'align-right']] });
 const RATIO_OPTIONS = [['', 'The layout’s own shape'], ['16/10', 'Wide (16:10)'], ['3/2', 'Photo (3:2)'], ['4/3', 'Classic (4:3)'], ['1/1', 'Square'], ['16/9', 'Cinema (16:9)'], ['3/4', 'Tall (3:4)']];
 const categoryOptions = () => [['', 'All posts'], ...(store.site.settings.categories || []).map((c) => [c.slug, c.name])];
+const DATE_FORMAT_OPTIONS = [['', 'The website’s date format'], ['long', '16 October 2026 (long)'], ['short', '16 Oct 2026 (short)'], ['numeric', '16/10/2026 (numbers)']];
 const pageOptions = () => [['', 'Choose a page…'], ...store.site.pages.map((p) => [p.file, p.title])];
 
 /** Typing: written into the tree without a repaint, one undo step per burst. */
@@ -162,6 +163,9 @@ export const EDITORS = {
       { key: 'showExcerpt', type: 'toggle', text: 'Show the summary' },
       { key: 'showReadMore', type: 'toggle', text: 'Show a “Read more” link' },
       { key: 'readMoreLabel', type: 'text', label: '“Read more” text', placeholder: 'Read more' },
+      { key: 'dateFormat', type: 'select', label: 'How dates look here', options: DATE_FORMAT_OPTIONS },
+      { key: 'datePosition', type: 'select', label: 'Date', options: [['above', 'Above the title'], ['below', 'Below the title']] },
+      { key: 'pagerStyle', type: 'select', label: 'Page numbers', options: [['words', '“Previous” and “Next” in words'], ['arrows', 'Arrows only (‹ ›)']] },
     ],
   },
 
@@ -200,8 +204,13 @@ export const EDITORS = {
       { key: 'align', type: 'segmented', label: 'Position', options: [['left', 'Left', 'align-left'], ['center', 'Middle', 'align-center'], ['right', 'Right', 'align-right']] },
       { key: 'submenus', type: 'toggle', text: 'Show sub-pages in a drop-down' },
       { key: 'links', type: 'list', label: 'Extra links at the end', addLabel: 'Add a link', max: 6,
-        item: [{ key: 'label', label: 'Text' }, { key: 'href', label: 'Goes to', placeholder: 'page.html or https://…' }, { key: 'style', label: 'Look', type: 'select', options: [['link', 'A normal link'], ['button', 'A button']] }],
-        newItem: () => ({ label: '', href: '', style: 'button' }), help: 'For example a highlighted button to a page that isn’t in the menu.' },
+        item: [{ key: 'type', label: 'What', type: 'select', options: [['link', 'A link'], ['search', 'The search icon']] },
+          { key: 'label', label: 'Text', show: (r) => r.type !== 'search' },
+          { key: 'href', label: 'Goes to', placeholder: 'page.html or https://…', show: (r) => r.type !== 'search' },
+          { key: 'style', label: 'Look', type: 'select', options: [['link', 'A normal link'], ['button', 'A button']], show: (r) => r.type !== 'search' },
+          { key: 'icon', label: 'Icon', type: 'select', options: [['outline', 'Outline'], ['solid', 'Bold']], show: (r) => r.type === 'search' }],
+        newItem: () => ({ type: 'link', label: '', href: '', style: 'button' }),
+        help: 'For example a highlighted button to a page that isn’t in the menu, or the search icon (it needs a page with a search block showing the results). On phones the open menu shows a search box.' },
       { type: 'note', text: 'The menu shows the pages under “Main Menu” in the list on the left; sub-pages appear under their page. On phones it folds into a menu button.' },
     ],
   },
@@ -229,6 +238,8 @@ export const EDITORS = {
     fields: [
       { key: 'mode', type: 'select', label: 'What it shows', options: [['icon', 'A search icon that opens a box (for the header)'], ['box', 'A search box'], ['results', 'The search results (on a page of its own)']] },
       { key: 'placeholder', type: 'text', label: 'Text in the empty box', placeholder: 'Search…' },
+      { key: 'icon', type: 'select', label: 'Icon', options: [['outline', 'Outline'], ['solid', 'Bold']] },
+      { key: 'dateFormat', type: 'select', label: 'How dates look in the results', options: DATE_FORMAT_OPTIONS },
       { type: 'note', text: 'Make one page (e.g. “Search”) with a search block showing the results; every search box sends people there.' },
     ],
   },
@@ -243,8 +254,10 @@ export const EDITORS = {
       { key: 'fields', type: 'list', label: 'Fields', addLabel: 'Add a field', max: 20,
         item: [{ key: 'label', label: 'Label' }, { key: 'name', label: 'Name (no spaces)' },
           { key: 'type', label: 'Kind', type: 'select', options: [['text', 'Short text'], ['email', 'E-mail address'], ['tel', 'Phone number'], ['textarea', 'Long text'], ['checkbox', 'Tick box']] },
-          { key: 'required', label: 'Must be filled in', type: 'toggle' }],
-        newItem: (rows) => ({ label: '', name: `field${rows.length + 1}`, type: 'text', required: false, placeholder: '' }) },
+          { key: 'required', label: 'Must be filled in', type: 'toggle' },
+          { key: 'role', label: 'Special', type: 'select', options: [['', 'Nothing special'], ['copy-to-sender', '“Send me a copy”']], show: (r) => r.type === 'checkbox' }],
+        newItem: (rows) => ({ label: '', name: `field${rows.length + 1}`, type: 'text', required: false, placeholder: '', role: '' }),
+        help: 'A “Send me a copy” box only shows with a form service. Formspree and Web3Forms send that copy through their auto-reply, which you switch on in their dashboard (a paid plan); it goes to the field named “email”.' },
       { key: 'labelPosition', type: 'select', label: 'Labels', options: [['top', 'Above the fields'], ['left', 'Next to the fields']] },
       { key: 'submitLabel', type: 'text', label: 'Button text', placeholder: 'Send' },
       { key: 'hidden', type: 'list', label: 'Hidden values (for the form service)', addLabel: 'Add a hidden value', max: 5,

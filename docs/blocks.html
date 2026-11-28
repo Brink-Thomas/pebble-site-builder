@@ -39,7 +39,7 @@
         <tr><td><a href="#site-title"><code>site-title</code></a></td><td>Website name &amp; logo</td><td>The name/logo, linked to the homepage</td><td>header, footer</td></tr>
         <tr><td><a href="#menu"><code>menu</code></a></td><td>Site menu</td><td>Links to the pages in the menu</td><td>header, footer</td></tr>
       </table></div>
-      <p>Every block is published as an element with the classes <code>block block-&lt;type&gt;</code>, plus <code>style="grid-column:span N"</code> when <code>colSpan</code> is less than 12, plus the block’s own <code>className</code> (up to 3 classes). Exact names and allowed values of everything new in version 6: <a href="CHANGELOG-features.md">CHANGELOG-features.md</a>.</p>
+      <p>Every block is published as an element with the classes <code>block block-&lt;type&gt;</code>, plus <code>style="grid-column:span N"</code> when <code>colSpan</code> is less than 12, plus the block’s own <code>className</code> (up to 3 classes). Exact names and allowed values of everything new: <a href="CHANGELOG-features.md">version 6</a>, <a href="CHANGELOG-v7.md">version 7</a>.</p>
 
       <h2 id="text">text</h2>
       <div class="table-wrap"><table>
@@ -129,6 +129,9 @@
         <tr><td><code>showImage</code>, <code>showDate</code>, <code>showExcerpt</code></td><td><code>true</code></td><td></td></tr>
         <tr><td><code>showCategory</code>, <code>showReadMore</code></td><td><code>false</code></td><td></td></tr>
         <tr><td><code>readMoreLabel</code></td><td><code>""</code></td><td>Max 40; empty = <code>labels.readMore</code>.</td></tr>
+        <tr><td><code>dateFormat</code></td><td><code>""</code></td><td><code>""</code> (the website’s), <code>long</code>, <code>short</code>, <code>numeric</code>: the dates on these cards.</td></tr>
+        <tr><td><code>datePosition</code></td><td><code>"above"</code></td><td><code>above</code> or <code>below</code> the card title.</td></tr>
+        <tr><td><code>pagerStyle</code></td><td><code>"words"</code></td><td><code>words</code> (“Previous” / “Next”) or <code>arrows</code> (‹ ›, with the words for screen readers).</td></tr>
       </table></div>
       <p>Lists the posts newest first, each as a card with its cover photo, date, title and excerpt. It updates on every save, so a new post appears on every page with a feed. Without posts it shows “No blog posts yet.”</p>
 <pre><code>{ "type": "blog-feed", "colSpan": 12, "data": { "limit": 0 } }</code></pre>
@@ -161,7 +164,7 @@
         <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
         <tr><td><code>align</code></td><td><code>"right"</code></td><td><code>left</code>, <code>center</code>, <code>right</code>.</td></tr>
         <tr><td><code>submenus</code></td><td><code>true</code></td><td>Pages with a <code>parent</code> appear in a drop-down under it (CSS only: hover and keyboard focus).</td></tr>
-        <tr><td><code>links</code></td><td><code>[]</code></td><td>Up to 6 extra items: <code>{ "label", "href", "style": "link" | "button" }</code>.</td></tr>
+        <tr><td><code>links</code></td><td><code>[]</code></td><td>Up to 6 extra items after the pages, in this order: <code>{ "type": "link", "label", "href", "style": "link" | "button" }</code>, or the search icon <code>{ "type": "search", "label": "", "icon": "outline" | "solid" }</code> (at most one; needs a page with a search block in <code>results</code> mode; on phones the open menu shows a search box instead).</td></tr>
       </table></div>
       <p>Links to every page with <code>showInNavbar: true</code>, in the order of <code>pages</code>; the current page gets <code>aria-current="page"</code>. On phones (≤ 720 px) the list folds behind a menu button that works without JavaScript (a hidden checkbox and its label). In the footer it stays a plain row of links. Header and footer only.</p>
 <pre><code>{ "type": "menu", "colSpan": 12, "data": { "align": "right" } }</code></pre>
@@ -182,6 +185,8 @@
         <tr><th>Field</th><th>Default</th><th>Notes</th></tr>
         <tr><td><code>mode</code></td><td><code>"icon"</code></td><td><code>icon</code> (a magnifier that opens a box, for the header), <code>box</code>, <code>results</code>.</td></tr>
         <tr><td><code>placeholder</code></td><td><code>""</code></td><td>Max 60; empty = <code>labels.searchPlaceholder</code>.</td></tr>
+        <tr><td><code>icon</code></td><td><code>"outline"</code></td><td><code>outline</code> or <code>solid</code> (a bold magnifier).</td></tr>
+        <tr><td><code>dateFormat</code></td><td><code>""</code></td><td>On a <code>results</code> block: how dates look in the results (<code>""</code> = the website’s).</td></tr>
       </table></div>
       <p>Make one page with a <code>results</code> search block; every icon and box sends <code>?q=…</code> there. Without JavaScript the results page lists all posts; with it, <code>pebble.js</code> shows the matches from <code>search-index.json</code>. Without a results page, icons and boxes show nothing.</p>
 
@@ -191,11 +196,15 @@
         <tr><td><code>action</code></td><td><code>""</code></td><td>The <code>https://</code> address of a form service (Formspree, Web3Forms…). Adds a spam trap <code>_gotcha</code> and <code>_subject</code>.</td></tr>
         <tr><td><code>email</code></td><td><code>""</code></td><td>Without <code>action</code>: the form opens the visitor’s mail program (<code>mailto:</code>). With neither, the button is disabled.</td></tr>
         <tr><td><code>subject</code></td><td><code>""</code></td><td>Max 120.</td></tr>
-        <tr><td><code>fields</code></td><td>name, email, message</td><td>Up to 20 <code>{ "type": text|email|tel|textarea|checkbox, "name", "label", "required", "placeholder" }</code>; <code>name</code> matches <code>^[A-Za-z][A-Za-z0-9_-]{0,40}$</code>.</td></tr>
+        <tr><td><code>fields</code></td><td>name, email, message</td><td>Up to 20 <code>{ "type": text|email|tel|textarea|checkbox, "name", "label", "required", "placeholder", "role" }</code>; <code>name</code> matches <code>^[A-Za-z][A-Za-z0-9_-]{0,40}$</code>. <code>role</code>: <code>""</code> or <code>"copy-to-sender"</code> (tick boxes only, see below).</td></tr>
         <tr><td><code>submitLabel</code></td><td><code>""</code></td><td>Empty = <code>labels.send</code>.</td></tr>
         <tr><td><code>labelPosition</code></td><td><code>"top"</code></td><td><code>top</code> or <code>left</code>.</td></tr>
         <tr><td><code>hidden</code></td><td><code>[]</code></td><td>Up to 5 <code>{ "name", "value" }</code>, e.g. Web3Forms’ <code>access_key</code>.</td></tr>
       </table></div>
+
+      <h3 id="form-copy">“Send me a copy”</h3>
+      <p>Give a tick box <code>"role": "copy-to-sender"</code>. With a form service it’s an ordinary tick box (sent as <code>kopie=yes</code>, so you see who asked); the copy itself is the service’s auto-reply, which you switch on in its dashboard: Formspree (Workflow → Auto Response, Professional/Business plans) and Web3Forms (Form Settings → Autoresponder, Pro). Both send it to the field named <code>email</code>, so name your e-mail field <code>email</code>. Neither has a field a tick box could switch the copy on with, so the auto-reply goes to everyone. Without a form service (<code>mailto:</code>) the box is left out: a mail program can’t send copies.</p>
+<pre><code>{ "type": "checkbox", "name": "kopie", "label": "Stuur mij een kopie", "role": "copy-to-sender" }</code></pre>
 
       <h2 id="social">social</h2>
       <div class="table-wrap"><table>

@@ -56,7 +56,9 @@ img { max-width: 100%; }
 
 .block { margin: 0; min-width: 0; }
 
-.site-header { position: relative; border-bottom: 1px solid var(--line-color); }
+/* z-index 40: the header (its drop-downs, search pop-up and phone menu) is
+   always painted above the sections in <main>, whose columns have z-index 1. */
+.site-header { position: relative; z-index: 40; border-bottom: 1px solid var(--line-color); }
 .site-main { padding: 0 0 48px; }
 .site-footer { border-top: 1px solid var(--line-color); color: var(--muted-color); font-size: 0.95rem; }
 
@@ -528,4 +530,51 @@ html { scroll-behavior: smooth; }
   .post-nav { flex-direction: column; }
   .post-nav a { max-width: none; }
   .post-nav__next { text-align: left; margin-left: 0; }
+}
+
+/* ==========================================================================
+   v7 additions. Every class here is documented in docs/output.html.
+   ========================================================================== */
+
+/* ---------- Photos keep their box's shape, whatever their own size ----------
+   A box with aspect-ratio grows to fit its content unless it clips it, so a
+   portrait photo made its tile taller. overflow: hidden keeps the ratio. */
+.blog-card__media, .block-card__media, .block-image--cropped .block-image__media { overflow: hidden; min-height: 0; }
+.blog-card__media img, .block-card__media img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Long words in titles wrap instead of being cut off ---------- */
+.blog-card__title, .block-card__title, .post-header__title, .post-nav__title, .search-result__title { overflow-wrap: anywhere; }
+
+/* ---------- Header that stays on screen (settings.header.sticky; desktop only) ---------- */
+@media (min-width: 721px) {
+  .site-header--sticky { position: sticky; top: 0; background: var(--page-bg); }
+}
+
+/* ---------- A section with an exact height (style.heightMode: "exact") ---------- */
+.page-section--exact { height: var(--section-min-height); }
+
+/* ---------- Search icon: solid; search as a menu item ---------- */
+.icon--solid { stroke-width: 3; }
+.site-menu__item--search { display: flex; align-items: center; }
+.site-menu__search-form { display: none; }
+
+/* ---------- Page numbers with arrows only (pagerStyle: "arrows") ---------- */
+.pagination--arrows .pagination__prev, .pagination--arrows .pagination__next { min-width: 2.4em; text-align: center; font-size: 1.15rem; line-height: 1; }
+
+/* ---------- Previous / next with titles only (blog.prevNextStyle: "titles") ---------- */
+.post-nav--titles .post-nav__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.post-nav--titles .post-nav__title { font-style: italic; font-weight: 400; }
+.post-nav--titles .post-nav__prev .post-nav__title::before { content: "« "; }
+.post-nav--titles .post-nav__next .post-nav__title::after { content: " »"; }
+.post-nav + .post-comments { margin-top: calc(var(--block-spacing) * 2); }
+
+/* ---------- Redirect pages ---------- */
+.is-redirect { padding: 40px 18px; }
+
+@media (max-width: 720px) {
+  .page-section--exact { height: min(var(--section-min-height), 70vh); }
+  /* In the open phone menu: the search box itself instead of the icon. */
+  .site-menu__item--search { display: block; padding: 8px 0; }
+  .site-menu__item--search .site-search { display: none; }
+  .site-menu__search-form { display: flex; }
 }

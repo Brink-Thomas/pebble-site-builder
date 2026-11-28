@@ -32,15 +32,15 @@
       </ol>
 
       <h2 id="prompt">The prompt</h2>
-      <p>For the AI to know every option, you can also attach these pages (or their text): <a href="site-json.html">site.json</a>, <a href="blocks.html">Block types</a> and <a href="layout.html">Layout</a>. To update an existing site.json, also attach <a href="CHANGELOG-features.md">CHANGELOG-features.md</a> (every version 6 field with its exact values). The prompt alone is enough for most websites.</p>
+      <p>For the AI to know every option, you can also attach these pages (or their text): <a href="site-json.html">site.json</a>, <a href="blocks.html">Block types</a> and <a href="layout.html">Layout</a>. To update an existing site.json, also attach <a href="CHANGELOG-features.md">CHANGELOG-features.md</a> and <a href="CHANGELOG-v7.md">CHANGELOG-v7.md</a> (every field added in versions 6 and 7, with exact values). The prompt alone is enough for most websites.</p>
 <pre><code>You are writing a website for Pebble, a static website builder. Return ONE file,
 site.json, as valid JSON (no comments, no trailing commas, double quotes only).
 Return only the JSON, nothing else.
 
-FORMAT (Pebble format version 6)
+FORMAT (Pebble format version 7)
 {
   "generator": "Pebble",                  // required, exactly this
-  "version": 6,                           // required
+  "version": 7,                           // required
   "settings": {
     "siteName": "…",                      // max 80 characters
     "siteUrl": "https://www.example.com/" or "",   // the website's own address (needed for share buttons)
@@ -48,8 +48,9 @@ FORMAT (Pebble format version 6)
     "dateFormat": "long|short|numeric",
     "labels": { },                        // optional: own words for readMore, noPosts, home, previous, next, page,
                                           // pagination, search, searchPlaceholder, searchButton, searchNoResults,
-                                          // searchResults ("{n} results for “{q}”"), allPosts, comments, at,
-                                          // backToTop, send, menu, share, breadcrumb
+                                          // searchResults ("{n} results for “{q}”"), searchResultsOne, allPosts,
+                                          // comments ("{n}" places the count), commentsOne, at, backToTop,
+                                          // send, menu, share, breadcrumb, moved
     "theme": {
       "primaryColor": "#rrggbb",          // buttons, links, current menu item
       "secondaryColor": "#rrggbb",        // dates, card edges, quotes
@@ -62,11 +63,15 @@ FORMAT (Pebble format version 6)
       "styles": { "title|heading|subheading|paragraph|small": { "font": "&lt;font key or empty&gt;", "size": 10-120, "lineHeight": 0.9-2.6, "weight": 300|400|500|600|700|800|900 } },
       "customFonts": [ { "name": "Raleway" } ]    // up to 3 Google Fonts = font keys custom, custom2, custom3
     },
+    "header": { "sticky": "none|menu|all" },   // header stays at the top when scrolling (computers)
     "blog": { "excerptMode": "chars|first-paragraph", "excerptLength": 40-400, "datePosition": "above|below",
               "datePrefix": "", "showTime": false, "showCover": true, "breadcrumb": false, "prevNext": false,
-              "prevNextScope": "all|category" },
+              "prevNextScope": "all|category", "prevNextPosition": "after-comments|before-comments",
+              "prevNextStyle": "labels|titles", "commentDateFormat": "|long|short|numeric",
+              "commentShowTime": true, "commentCount": true },
     "categories": [ { "slug": "travel", "name": "Travel", "page": "travel.html" or "" } ],
-    "backToTop": false                    // a "Back to top" link in the footer
+    "backToTop": false,                   // a "Back to top" link in the footer
+    "redirects": [ { "from": "/old/address", "to": "page.html" } ]   // only when moving from another website
   },
   "blogPage": "blog.html",                // the page with the blog-feed block, if there are posts
   "pages": [ { "file": "index.html", "title": "Home", "showInNavbar": true, "parent": "" or "&lt;page file&gt;", "sections": [ SECTION, … ] } ],
@@ -77,7 +82,7 @@ FORMAT (Pebble format version 6)
 }
 
 SECTION = { "style": { "bgColor": "#rrggbb" or "", "tone": "dark|light", "valign": "top|center|bottom",
-                       "minHeight": 0 or 40-1200, "padding": "none|compact|normal|large",
+                       "minHeight": 0 or 40-1200, "heightMode": "min|exact", "padding": "none|compact|normal|large",
                        "anchor": "" or "about-us", "className": "" },
             "columns": [ COLUMN, … ] }                       // 1 to 4 columns side by side
 COLUMN  = { "width": &lt;percent&gt;, "style": { "bgColor": "#rrggbb" or "" }, "blocks": [ BLOCK, … ] }
@@ -98,19 +103,23 @@ BLOCK TYPES and their data:
                "border": "accent|outline|shadow|none", "layout": "stacked|overlay", "ratio": "|16/10|3/2|4/3|1/1|16/9|3/4", "linkWholeCard": false }
   button     { "label": "…", "href": "contact.html" or "https://…", "style": "primary|accent|secondary", "align": "left|center|right" }
   blog-feed  { "limit": 0-100, "perPage": 0-50, "category": "" or "&lt;slug&gt;", "layout": "grid|list|tiles", "groupBy": "none|month|year",
-               "showImage": true, "showDate": true, "showCategory": false, "showExcerpt": true, "showReadMore": false }
+               "showImage": true, "showDate": true, "showCategory": false, "showExcerpt": true, "showReadMore": false,
+               "dateFormat": "|long|short|numeric", "datePosition": "above|below", "pagerStyle": "words|arrows" }
              (limit 0 = all posts; perPage makes page 2, 3… automatically)
   spacer     { "height": 4-400 }
   breadcrumb {}                      Home » parent » this page
-  search     { "mode": "icon|box|results" }   make ONE page with mode "results"; put an "icon" in the header
+  search     { "mode": "icon|box|results", "icon": "outline|solid", "dateFormat": "|long|short|numeric" }
+             make ONE page with mode "results"; put a search item in the header menu (see menu)
   form       { "action": "https://formspree.io/f/…" or "", "email": "" or "me@example.com", "subject": "",
-               "fields": [ { "type": "text|email|tel|textarea|checkbox", "name": "name", "label": "Name", "required": true } ],
+               "fields": [ { "type": "text|email|tel|textarea|checkbox", "name": "name", "label": "Name", "required": true,
+                             "role": "" or "copy-to-sender" (checkbox only) } ],   // name the e-mail field "email"
                "submitLabel": "" }
   social     { "mode": "follow|share", "links": [ { "network": "facebook|instagram|x|linkedin|youtube|tiktok|pinterest|mastodon|whatsapp|email|rss|website", "url": "https://…" } ],
                "networks": ["facebook","x","linkedin","whatsapp","email"], "align": "left|center|right", "label": "" }
   embed      { "code": "&lt;iframe …&gt;&lt;/iframe&gt;" }   raw HTML for maps/videos; use sparingly; write own links as {{root}}page.html
   site-title {}                      header/footer ONLY: the website name (and logo)
-  menu       { "align": "left|center|right", "submenus": true, "links": [ { "label": "…", "href": "…", "style": "link|button" } ] }
+  menu       { "align": "left|center|right", "submenus": true,
+               "links": [ { "type": "search", "icon": "outline|solid" }, { "type": "link", "label": "…", "href": "…", "style": "link|button" } ] }
              header/footer ONLY: links to pages with showInNavbar true; pages with "parent" go in a drop-down
 
 RULES
@@ -120,6 +129,7 @@ RULES
 - Links between pages use the file name ("about.html", "blog/first-post.html").
 - Colours are 6-digit hex ("#2f6f4f"). Use "tone": "light" on sections with a dark bgColor.
 - Set "language" to the language of the brief.
+- Dates with "dateFormat" "" use settings.dateFormat. Labels with {n}: give a singular too (…One).
 - Don't invent fields or block types; anything unknown is deleted. Don't write ids.
 - Don't use photos unless I give you their paths; leave "src" empty instead.
 - Write real, specific text for the website (no lorem ipsum), in the language of the brief.

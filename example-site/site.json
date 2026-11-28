@@ -1,6 +1,6 @@
 {
   "generator": "Pebble",
-  "version": 6,
+  "version": 7,
   "settings": {
     "siteName": "My Garden Diary",
     "siteUrl": "",
@@ -67,6 +67,9 @@
       "position": "below",
       "size": "medium"
     },
+    "header": {
+      "sticky": "none"
+    },
     "blog": {
       "excerptMode": "chars",
       "excerptLength": 160,
@@ -76,7 +79,12 @@
       "showCover": true,
       "breadcrumb": false,
       "prevNext": false,
-      "prevNextScope": "all"
+      "prevNextScope": "all",
+      "prevNextPosition": "after-comments",
+      "prevNextStyle": "labels",
+      "commentDateFormat": "",
+      "commentShowTime": true,
+      "commentCount": true
     },
     "categories": [],
     "comments": {
@@ -90,6 +98,7 @@
       "theme": "light"
     },
     "backToTop": false,
+    "redirects": [],
     "customCss": ""
   },
   "blogPage": "blog.html",
@@ -112,6 +121,7 @@
             "valign": "top",
             "bgPosition": "center",
             "minHeight": 0,
+            "heightMode": "min",
             "padding": "normal",
             "anchor": "",
             "className": ""
@@ -148,6 +158,7 @@
             "valign": "top",
             "bgPosition": "center",
             "minHeight": 0,
+            "heightMode": "min",
             "padding": "normal",
             "anchor": "",
             "className": ""
@@ -210,6 +221,7 @@
             "valign": "center",
             "bgPosition": "center",
             "minHeight": 0,
+            "heightMode": "min",
             "padding": "normal",
             "anchor": "",
             "className": ""
@@ -267,6 +279,7 @@
             "valign": "top",
             "bgPosition": "center",
             "minHeight": 0,
+            "heightMode": "min",
             "padding": "normal",
             "anchor": "",
             "className": ""
@@ -296,7 +309,10 @@
                     "showCategory": false,
                     "showExcerpt": true,
                     "showReadMore": false,
-                    "readMoreLabel": ""
+                    "readMoreLabel": "",
+                    "dateFormat": "",
+                    "datePosition": "above",
+                    "pagerStyle": "words"
                   }
                 }
               ]
@@ -323,6 +339,7 @@
             "valign": "top",
             "bgPosition": "center",
             "minHeight": 0,
+            "heightMode": "min",
             "padding": "normal",
             "anchor": "",
             "className": ""
@@ -368,6 +385,7 @@
             "valign": "top",
             "bgPosition": "center",
             "minHeight": 0,
+            "heightMode": "min",
             "padding": "normal",
             "anchor": "",
             "className": ""
@@ -451,6 +469,7 @@
             "valign": "top",
             "bgPosition": "center",
             "minHeight": 0,
+            "heightMode": "min",
             "padding": "normal",
             "anchor": "",
             "className": ""
@@ -489,7 +508,10 @@
                     "showCategory": false,
                     "showExcerpt": true,
                     "showReadMore": false,
-                    "readMoreLabel": ""
+                    "readMoreLabel": "",
+                    "dateFormat": "",
+                    "datePosition": "above",
+                    "pagerStyle": "words"
                   }
                 }
               ]
@@ -516,6 +538,7 @@
             "valign": "top",
             "bgPosition": "center",
             "minHeight": 0,
+            "heightMode": "min",
             "padding": "normal",
             "anchor": "",
             "className": ""
@@ -569,6 +592,7 @@
             "valign": "top",
             "bgPosition": "center",
             "minHeight": 0,
+            "heightMode": "min",
             "padding": "normal",
             "anchor": "",
             "className": ""
@@ -646,6 +670,7 @@
             "valign": "top",
             "bgPosition": "center",
             "minHeight": 0,
+            "heightMode": "min",
             "padding": "normal",
             "anchor": "",
             "className": ""
@@ -704,6 +729,7 @@
           "valign": "center",
           "bgPosition": "center",
           "minHeight": 0,
+          "heightMode": "min",
           "padding": "normal",
           "anchor": "",
           "className": ""
@@ -762,6 +788,7 @@
           "valign": "top",
           "bgPosition": "center",
           "minHeight": 0,
+          "heightMode": "min",
           "padding": "normal",
           "anchor": "",
           "className": ""
